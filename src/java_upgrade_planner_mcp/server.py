@@ -25,6 +25,7 @@ from java_upgrade_planner_mcp import __version__
 from java_upgrade_planner_mcp.context import UpgradeContext
 from java_upgrade_planner_mcp.jobs import JobManager
 from java_upgrade_planner_mcp.safety import _guarded, run_tool
+from java_upgrade_planner_mcp.scan_tools import register_scan_tools
 
 _READ_ONLY_ANNOTATIONS = ToolAnnotations(
     readOnlyHint=True,
@@ -46,6 +47,7 @@ mcp = FastMCP(
 
 ctx = UpgradeContext.from_env()
 ctx.job_manager = JobManager(ctx)
+register_scan_tools(mcp, ctx)
 
 
 def _probe_binary(exe_or_name: str, version_args: list[str]) -> str:

@@ -14,3 +14,16 @@ Real captures: none
 Decisions: DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006
 Known gaps: none
 Next: Phase 2 — Project model, static Maven/Gradle reading, classfile/jar scanner, rules (J11/J17/J21/BLD/JKT/flags), properties check, jdeps, sample project `legacy-shop`, real JDK 25 captures, and Scan tools (`scan_tools.py`).
+
+## Phase 2 — Project Model, Static Rules, Properties, JARs, Flags & Scan Tools — 2026-12-08 17:48 UTC
+Gate: PASSED
+Done:
+- Implemented `classfile.py` (constant-pool class/descriptor reference extractor), `jars.py` (`JKT-JARS` with `jarcache.json` SHA-1 caching), `build_files.py` (Maven recursive `<modules>` + profile modules + parent/BOM resolution, static Gradle `settings.gradle.kts`/`build.gradle(.kts)`/`libs.versions.toml`/`gradle-wrapper.properties`), and `project.py` (versions, inter-module graph, runtime hints, test stack, generated-file counts).
+- Implemented `rules/__init__.py` and rules `java11.py` (J11-001a..f, J11-002..J11-009), `java17.py` (J17-001..J17-007), `java21.py` (J21-001..J21-007), `build.py` (BLD-001..BLD-006 + verified `LIB_MIN_VERSIONS`), `jakarta.py` (28 moved namespaces + `JKT-XML`, `JKT-KEYS`, `JKT-JARS`, `JKT-CONTAINER`, `JKT_STAY_PACKAGES`), and `flags.py` (flag extraction + real JDK check).
+- Implemented `properties.py` (`SB3-PROPS` reading Boot 3.4.1 metadata jars with pure-stdlib properties & YAML flatteners), `scanner.py` (comment/string blanking, `JKT_STAY_PACKAGES` + JSR-305 negative guards, `(build)` deduplication, `jdeps` runner), and `scan_tools.py` (7 Scan tools registered in `server.py`).
+- Created `tests/fixtures/projects/legacy-shop/` (4 modules + root configs/tests) and `tests/fixtures/projects/gradle-sample/`, plus real JDK 25 captures under `tests/fixtures/real/`.
+Tests: 89/89 passed (0 skipped)
+Real captures: `tests/fixtures/real/jdk25_flags.txt`, `tests/fixtures/real/jdeps_jdk25.txt` (plus `tests/fixtures/real/README.md`)
+Decisions: DEC-007, DEC-008, DEC-009, DEC-010
+Known gaps: none
+Next: Phase 3 — Spring Boot 3 rules (`rules/boot3.py`), calibrated `estimate.py`, `planner.py`, Plan tools (`plan_tools.py`), and `upgrade://rules` resource.

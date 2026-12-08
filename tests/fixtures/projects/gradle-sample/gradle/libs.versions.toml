@@ -1,0 +1,9 @@
+[versions]
+boot = "2.7.18"
+lombok = "1.18.20"
+
+[libraries]
+lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "boot" }

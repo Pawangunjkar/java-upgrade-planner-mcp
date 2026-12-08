@@ -80,7 +80,7 @@ def test_job_cancel_kills_process_tree(tmp_path: Path):
     script = (
         "import subprocess, sys, time; "
         f"p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
-        f"open({str(pid_file)!r}, 'w').write(str(p.pid)); "
+        f"f = open({str(pid_file)!r}, 'w'); f.write(str(p.pid)); f.close(); "
         "time.sleep(60)"
     )
 
@@ -101,10 +101,15 @@ def test_job_cancel_kills_process_tree(tmp_path: Path):
     )
 
     deadline = time.monotonic() + 5.0
-    while not pid_file.exists() and time.monotonic() < deadline:
+    child_pid = None
+    while time.monotonic() < deadline:
+        if pid_file.exists():
+            txt = pid_file.read_text(encoding="utf-8").strip()
+            if txt.isdigit():
+                child_pid = int(txt)
+                break
         time.sleep(0.05)
-    assert pid_file.exists(), "Child process did not write PID file in time"
-    child_pid = int(pid_file.read_text(encoding="utf-8").strip())
+    assert child_pid is not None, "Child process did not write PID file in time"
 
     mgr.cancel(rec.job_id)
     done = _wait_for_status(mgr, rec.job_id, {"cancelled"}, timeout_s=8.0)

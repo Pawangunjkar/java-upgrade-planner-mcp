@@ -1,0 +1,2 @@
+﻿classes -> jdk.unsupported
+   com.acme.shop.common.UnsafeHolder                  -> sun.misc.Unsafe                                    JDK internal API (jdk.unsupported)

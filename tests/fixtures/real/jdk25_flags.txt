@@ -1,0 +1,64 @@
+﻿=== FLAG: -XX:MaxPermSize=256m ===
+EXIT=1
+Unrecognized VM option 'MaxPermSize=256m'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+=== FLAG: -XX:+UseConcMarkSweepGC ===
+EXIT=1
+Unrecognized VM option 'UseConcMarkSweepGC'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+=== FLAG: -XX:+PrintGCDateStamps ===
+EXIT=1
+Unrecognized VM option 'PrintGCDateStamps'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+=== FLAG: -Xloggc:nul ===
+EXIT=0
+[0.006s][warning][gc] -Xloggc is deprecated. Will use -Xlog:gc:nul instead.
+java version "25.0.1" 2025-10-21 LTS
+Java(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)
+=== FLAG: -XX:+UseParNewGC ===
+EXIT=1
+Unrecognized VM option 'UseParNewGC'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+=== FLAG: -XX:+AggressiveOpts ===
+EXIT=1
+Unrecognized VM option 'AggressiveOpts'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+=== FLAG: -XX:+UseBiasedLocking ===
+EXIT=1
+Unrecognized VM option 'UseBiasedLocking'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+=== FLAG: --illegal-access=permit ===
+EXIT=0
+Java HotSpot(TM) 64-Bit Server VM warning: Ignoring option --illegal-access=permit; support was removed in 17.0
+java version "25.0.1" 2025-10-21 LTS
+Java(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)
+=== FLAG: -XX:+EnableDynamicAgentLoading ===
+EXIT=0
+java version "25.0.1" 2025-10-21 LTS
+Java(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)
+=== FLAG: -Dfile.encoding=COMPAT ===
+EXIT=0
+java version "25.0.1" 2025-10-21 LTS
+Java(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)
+=== FLAG: -Djava.locale.providers=COMPAT,CLDR ===
+EXIT=0
+java version "25.0.1" 2025-10-21 LTS
+Java(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)
+=== FLAG: -Djava.security.manager=allow ===
+EXIT=1
+Error occurred during initialization of VM
+java.lang.Error: A command line option has attempted to allow or enable the Security Manager. Enabling a Security Manager is not supported.
+	at java.lang.System.initPhase3(java.base@25.0.1/System.java:1969)
+
+
