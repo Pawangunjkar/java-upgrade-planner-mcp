@@ -27,3 +27,16 @@ Real captures: `tests/fixtures/real/jdk25_flags.txt`, `tests/fixtures/real/jdeps
 Decisions: DEC-007, DEC-008, DEC-009, DEC-010
 Known gaps: none
 Next: Phase 3 — Spring Boot 3 rules (`rules/boot3.py`), calibrated `estimate.py`, `planner.py`, Plan tools (`plan_tools.py`), and `upgrade://rules` resource.
+
+## Phase 3 — Spring Boot 3 Rules, Calibrated Estimator, Planner & Resource — 2026-12-08 17:51 UTC
+Gate: PASSED
+Done:
+- Implemented `rules/boot3.py` (`SB3-001..SB3-017` + `SB3-PROPS` metadata entry) and `boot3_trailing_slash` detection in `scanner.py`.
+- Implemented `estimate.py` (25-hit cap, 0.25 automation discount, 1.5x/1.25x/1.0x test-confidence multiplier, S/M/L/XL buckets, `not enough data` guard, optional `UPGRADE_HOURS_PER_POINT`, verify-job refinement) calibrated on `legacy-shop`.
+- Implemented `planner.py` (dependency-ordered module sequence, 6-step migration plan skipping Boot steps for plain-Java projects, `testgap_find_gaps` suggestion for high-effort/low-test modules, recipe index verification) and `plan_tools.py` (`upgrade_estimate`, `upgrade_plan`).
+- Registered `plan_tools` and `upgrade://rules` Markdown resource in `server.py`.
+Tests: 111/111 passed (0 skipped)
+Real captures: none
+Decisions: DEC-011, DEC-012
+Known gaps: none
+Next: Phase 4 — `rewrite.py` (recipe jar discovery, pinned versions, dry-run job, patch/log parsing, Gradle instructions), `rewrite_tools.py`, and real OpenRewrite dry-run capture on `legacy-shop`.

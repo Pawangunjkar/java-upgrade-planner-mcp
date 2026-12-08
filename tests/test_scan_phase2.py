@@ -153,6 +153,24 @@ DEDICATED_RULE_FIXTURES: dict[str, tuple[int, str, str, str, str]] = {
     "JKT-KEYS": (21, "3.4", "true", "src/main/resources/application.properties", "spring.jpa.properties.javax.persistence.query.timeout=5000\n"),
     "JKT-JARS": (21, "3.4", "true", "jar-meta", ""),
     "JKT-CONTAINER": (21, "3.4", "true", "legacy-shop", ""),
+    "SB3-001": (17, "3.4", "true", "boot3-java8-target", ""),
+    "SB3-002": (21, "3.4", "true", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>2.6.15</version></parent><artifactId>app</artifactId></project>\n"),
+    "SB3-003": (21, "3.4", "true", "legacy-shop", ""),
+    "SB3-004": (21, "3.4", "true", "legacy-shop", ""),
+    "SB3-005": (21, "3.4", "true", "legacy-shop", ""),
+    "SB3-006": (21, "3.4", "true", "legacy-shop", ""),
+    "SB3-007": (21, "3.4", "true", "src/main/resources/application.properties", "spring.sleuth.sampler.probability=1.0\n"),
+    "SB3-008": (21, "3.4", "true", "src/main/java/A.java", "import org.apache.http.impl.client.CloseableHttpClient;\nclass A {}\n"),
+    "SB3-009": (21, "3.4", "true", "src/main/java/A.java", "import springfox.documentation.spring.web.plugins.Docket;\nclass A {}\n"),
+    "SB3-010": (21, "3.4", "true", "src/main/java/A.java", "import net.sf.ehcache.CacheManager;\nclass A {}\n"),
+    "SB3-011": (21, "3.4", "true", "legacy-shop", ""),
+    "SB3-012": (21, "3.4", "true", "legacy-shop", ""),
+    "SB3-013": (21, "3.4", "true", "src/main/resources/application.properties", "management.endpoint.httptrace.enabled=true\n"),
+    "SB3-014": (21, "3.4", "true", "src/main/java/A.java", "import org.springframework.boot.context.properties.ConstructorBinding;\nclass A {}\n"),
+    "SB3-015": (21, "3.4", "true", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><groupId>a</groupId><artifactId>b</artifactId><version>1</version><dependencies><dependency><groupId>org.thymeleaf.extras</groupId><artifactId>thymeleaf-extras-springsecurity5</artifactId><version>3.0.4.RELEASE</version></dependency></dependencies></project>\n"),
+    "SB3-016": (21, "3.4", "true", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><groupId>a</groupId><artifactId>b</artifactId><version>1</version><dependencyManagement><dependencies><dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId><version>2021.0.8</version><type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement></project>\n"),
+    "SB3-017": (21, "3.4", "true", "src/main/resources/application.properties", "logging.pattern.dateformat=yyyy-MM-dd HH:mm:ss.SSS\n"),
+    "SB3-PROPS": (21, "3.4", "true", "legacy-shop", ""),
 }
 
 
@@ -173,6 +191,17 @@ def test_rule_positive_occurrence(tmp_path: Path, rule_id: str):
             pytest.skip("tomcat-embed-core:9.0.83 not in ~/.m2")
         rep = inspect_jar_namespaces(jar, "org.apache.tomcat.embed:tomcat-embed-core:9.0.83", ctx)
         assert rep.status == "javax_only" and "javax.servlet" in rep.javax_packages
+        return
+
+    if rel_file == "boot3-java8-target":
+        from java_upgrade_planner_mcp.rules import compute_active_targets
+        from java_upgrade_planner_mcp.rules.boot3 import RULES as BOOT3_RULES
+        from java_upgrade_planner_mcp.scanner import _run_custom_build_rules
+        proj = inspect_project(LEGACY_SHOP, ctx)
+        hits = []
+        r0 = next(r for r in BOOT3_RULES if r.id == "SB3-001")
+        _run_custom_build_rules(proj, {"boot3_java17_baseline": r0}, 8, "3.4", [], hits.append)
+        assert any(h.rule_id == "SB3-001" for h in hits)
         return
 
     if rel_file == "legacy-shop":

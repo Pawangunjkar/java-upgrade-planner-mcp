@@ -26,3 +26,18 @@
   - Jakarta EE XML schemas (`https://jakarta.ee/xml/ns/persistence`, `https://jakarta.ee/xml/ns/jakartaee`, `https://jakarta.ee/xml/ns/validation/configuration`) — `https://jakarta.ee/xml/ns/`
   - JDK removals/behaviours: `java.lang.Compiler` removed in JDK 21, `Thread.stop`/`suspend`/`resume` `UnsupportedOperationException` in JDK 20 (removed JDK 23), `COMPAT` locale provider removed in JDK 23 (`https://www.oracle.com/java/technologies/javase/21-relnote-issues.html`, `https://www.oracle.com/java/technologies/javase/23-relnote-issues.html`).
 - **DEC-010 (Spring Boot 3.4.1 actuator metadata jar):** Downloaded `org.springframework.boot:spring-boot-actuator-autoconfigure:3.4.1` via `mvn -B dependency:get -Dartifact=org.springframework.boot:spring-boot-actuator-autoconfigure:3.4.1 -Dtransitive=false` into `~/.m2` and verified `management.metrics.export.prometheus.enabled` -> `management.prometheus.metrics.export.enabled` alongside `spring.redis.host` -> `spring.data.redis.host` and `server.max-http-header-size` -> `server.max-http-request-header-size` in `spring-boot-autoconfigure-3.4.1.jar`.
+- **DEC-011 (Calibrated effort weights on `legacy-shop`):**
+  - Formula: `points = (fixed + per_hit * min(hits, 25)) * automation_factor` (`0.25` when covered by a verified recipe in the planned set, else `1.0`), summed per module and multiplied by test-confidence factor (`1.5x` if 0 test files, `1.25x` if `test/main < 0.2`, else `1.0x`; `(build)` always `1.0x`).
+  - Weights calibrated by category:
+    - Simple mechanical import swaps (`JKT-*` namespaces): `(0.5, 0.1)` so capped 25 hits = 3.0 pts (discounted to 0.75 pts when OpenRewrite automates it).
+    - JEP 320 / JDK removed APIs (`J11-001*`, `J11-002..007`, `J17-001..005`, `J21-002..005`): `(1.0..2.0, 0.2..1.5)` depending on manual refactoring complexity (`CORBA` `J11-001f` `(4.0, 1.0)`, `SequencedCollections` `J21-005` `(2.0, 1.5)`).
+    - Behaviour checks (`J11-008`, `J21-001`, `SB3-013`, `SB3-017`): `(0.5..1.0, 0.2..0.5)`.
+    - Framework migrations (`SB3-003` Security 6, `SB3-006` Hibernate 6, `SB3-007` Sleuth->Micrometer, `SB3-012` Batch 5): `(2.0, 0.5)`.
+    - Build/config/properties (`BLD-*`, `FLG-001`, `SB3-PROPS`): `(0.5..1.0, 0.0..0.5)` counted once in `(build)` for root/shared files.
+  - Calibration on `legacy-shop` (Java 8 + Boot 2.7.18 -> Java 21 + Boot 3.4, pre-automation): `(build)` S (6.8), `shop-common` L (21.4, 1.25x low-test factor), `shop-domain` M (10.0), `shop-web` M (11.8), `shop-batch` S (7.0).
+- **DEC-012 (Verified Boot 3 / Spring Cloud / Batch 5 / Security 5.8 / Hypersistence references):**
+  - Spring Boot 3.0 Migration Guide & System Requirements: `https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide`, `https://docs.spring.io/spring-boot/system-requirements.html` (Boot 3.2+ supports Java 21; Boot 3.4 requires Maven >= 3.6.3, Gradle 7.5+/8.x).
+  - Spring Cloud release train compatibility: `2022.0.x` -> Boot `3.0.x/3.1.x`; `2023.0.x` -> Boot `3.2.x/3.3.x`; `2024.0.x` -> Boot `3.4.x` (`https://spring.io/projects/spring-cloud`).
+  - Spring Security 5.8 -> 6.0 preparation (`SecurityFilterChain`, `authorizeHttpRequests`, `requestMatchers`): `https://docs.spring.io/spring-security/reference/5.8/migration/servlet/config.html`.
+  - Spring Batch 5.0 migration scripts inside `spring-batch-core.jar`: `org/springframework/batch/core/migration/5.0/migration-<db>.sql` (`https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-5.0-Migration-Guide`).
+  - Hypersistence Utils for Hibernate 6.3+: `io.hypersistence:hypersistence-utils-hibernate-63` (`https://vladmihalcea.com/hibernate-types-hypersistence-utils/`).

@@ -416,6 +416,19 @@ def scan_project(
                                 raw_ln = raw_lines[ln_idx - 1].strip() if ln_idx - 1 < len(raw_lines) else bln.strip()
                                 _add(Finding(sqr.id, sqr.title, sqr.severity, mod_name, rel, ln_idx, raw_ln, scope=scope, automated_by=sqr.automated_by))
 
+            # Custom: SB3-005 Spring MVC/WebFlux trailing-slash routes
+            if "boot3_trailing_slash" in custom_kinds:
+                tsr = custom_kinds["boot3_trailing_slash"]
+                for ln_idx, rline in enumerate(raw_lines, start=1):
+                    if re.search(
+                        r'@(?:Request|Get|Post|Put|Delete|Patch)Mapping\s*\([^)]*["\']/[^"\']+/["\']',
+                        rline,
+                    ) or re.search(
+                        r'\.(?:get|post|put|delete|patch)\s*\(\s*["\']/[^"\']+/["\']',
+                        rline,
+                    ):
+                        _add(Finding(tsr.id, tsr.title, tsr.severity, mod_name, rel, ln_idx, rline.strip(), scope=scope, automated_by=tsr.automated_by))
+
             # Custom: SB3-011 / SB3-003 etc. handled via standard matchers + custom below
             source_texts.append((fpath, rel, mod_name, scope, blanked))
 
