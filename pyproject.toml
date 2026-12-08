@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "java-upgrade-planner-mcp"
+version = "1.0.0"
+description = "MCP server to plan and check Java 8/11 -> 17/21, Spring Boot 2 -> 3, and javax -> jakarta upgrades locally with effort estimates, OpenRewrite dry-runs, and copy-based build/test verification"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Pawan Gunjkar", email = "pawangunjkar@gmail.com" },
+]
+keywords = [
+    "mcp",
+    "java",
+    "upgrade",
+    "migration",
+    "java-17",
+    "java-21",
+    "spring-boot-3",
+    "jakarta",
+    "openrewrite",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = [
+    "mcp[cli]>=1.28,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+java-upgrade-planner-mcp = "java_upgrade_planner_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/Pawangunjkar/java-upgrade-planner-mcp"
+Repository = "https://github.com/Pawangunjkar/java-upgrade-planner-mcp"
+Issues = "https://github.com/Pawangunjkar/java-upgrade-planner-mcp/issues"
+Documentation = "https://github.com/Pawangunjkar/java-upgrade-planner-mcp#readme"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/java_upgrade_planner_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: marks Maven/network integration tests (run with UPGRADE_IT_MAVEN=1)",
+]
