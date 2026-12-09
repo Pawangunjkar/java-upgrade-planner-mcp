@@ -1,0 +1,239 @@
+mvn : WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+At line:12 char:1
++ mvn -B --no-transfer-progress "-Dstyle.color=never" "-Dmaven.compiler ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: A term...has been called:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner 
+(file:/D:/Build_Software_ANT_MAVEN/apache-maven-3.9.11-bin/apache-maven-3.9.11/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] legacy-shop                                                        [pom]
+[INFO] shop-common                                                        [jar]
+[INFO] shop-domain                                                        [jar]
+[INFO] shop-web                                                           [jar]
+[INFO] shop-batch                                                         [jar]
+[INFO] 
+[INFO] ---------------------< com.acme.shop:legacy-shop >----------------------
+[INFO] Building legacy-shop 1.0.0                                         [1/5]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< com.acme.shop:shop-common >----------------------
+[INFO] Building shop-common 1.0.0                                         [2/5]
+[INFO]   from shop-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ shop-common ---
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_verify_test2\shop-common\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_verify_test2\shop-common\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ shop-common ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 7 source files with javac [debug parameters release 21] to target\classes
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyResource.java:[11,20] finalize() in java.lang.Object has been deprecated and marked for removal
+[WARNING] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyResource.java:[15,18] finalize() in java.lang.Object has been deprecated and marked for removal
+[INFO] 2 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/Base64Codec.java:[3,16] cannot find symbol
+  symbol:   class BASE64Encoder
+  location: package sun.misc
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[5,35] package jakarta.xml.bind.annotation does not exist
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[6,35] package jakarta.xml.bind.annotation does not exist
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[8,2] cannot find symbol
+  symbol: class XmlRootElement
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[14,6] cannot find symbol
+  symbol:   class XmlElement
+  location: class com.acme.shop.common.LegacyDto
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/Base64Codec.java:[7,20] cannot find symbol
+  symbol:   class BASE64Encoder
+  location: class com.acme.shop.common.Base64Codec
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/CustomItemList.java:[6,19] getFirst() in com.acme.shop.common.CustomItemList cannot implement getFirst() in java.util.List
+  return type java.lang.Object is not compatible with java.lang.String
+[INFO] 7 errors 
+[INFO] -------------------------------------------------------------
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Skipping shop-domain
+[INFO] This project has been banned from the build due to previous failures.
+[INFO] ------------------------------------------------------------------------
+[INFO] 
+[INFO] -----------------------< com.acme.shop:shop-web >-----------------------
+[INFO] Building shop-web 1.0.0                                            [3/5]
+[INFO]   from shop-web\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ shop-web ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ shop-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ shop-web ---
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_verify_test2\shop-web\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ shop-web ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ shop-web ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.acme.shop.web.OrderControllerTest
+20:26:10.767 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.acme.shop.web.OrderControllerTest]: OrderControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+20:26:10.927 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.acme.shop.web.ShopApplication for test class com.acme.shop.web.OrderControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.4.13)
+
+2026-12-09T20:26:11.388+05:30  INFO 27732 --- [           main] com.acme.shop.web.OrderControllerTest    : Starting OrderControllerTest using Java 25.0.1 with PID 27732 (started by dev in C:\Users\dev\AppData\Local\Temp\orw_verify_test2\shop-web)
+2026-12-09T20:26:11.390+05:30  INFO 27732 --- [           main] com.acme.shop.web.OrderControllerTest    : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T20:26:12.228+05:30  WARN 27732 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 05e78f47-4534-411d-a6f5-9512fbe64a91
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-09T20:26:12.257+05:30  INFO 27732 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-09T20:26:12.788+05:30  INFO 27732 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-09T20:26:12.789+05:30  INFO 27732 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-09T20:26:12.791+05:30  INFO 27732 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-09T20:26:12.818+05:30  INFO 27732 --- [           main] com.acme.shop.web.OrderControllerTest    : Started OrderControllerTest in 1.816 seconds (process running for 2.754)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of 
+the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: 
+https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
+classpath has been appended
+WARNING: A Java agent has been loaded dynamically 
+(C:\Users\dev\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /orders
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.servlet.resource.NoResourceFoundException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = No static resource orders.
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = null
+             Body = 
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.076 s <<< FAILURE! -- in com.acme.shop.web.OrderControllerTest
+[ERROR] com.acme.shop.web.OrderControllerTest.trailingSlashRouteWorks -- Time elapsed: 0.889 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.acme.shop.web.OrderControllerTest.trailingSlashRouteWorks(OrderControllerTest.java:21)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[INFO] Running com.acme.shop.web.ShopHealthTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.acme.shop.web.ShopHealthTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   OrderControllerTest.trailingSlashRouteWorks:21 Status expected:<200> but was:<404>
+[INFO] 
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Skipping shop-batch
+[INFO] This project has been banned from the build due to previous failures.
+[INFO] ------------------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for legacy-shop 1.0.0:
+[INFO] 
+[INFO] legacy-shop ........................................ SUCCESS [  0.001 s]
+[INFO] shop-common ........................................ FAILURE [  1.406 s]
+[INFO] shop-domain ........................................ SKIPPED
+[INFO] shop-web ........................................... FAILURE [  5.867 s]
+[INFO] shop-batch ......................................... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.642 s
+[INFO] Finished at: 2026-12-09T20:26:13+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project shop-common: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/Base64Codec.java:[3,16] cannot find symbol
+[ERROR]   symbol:   class BASE64Encoder
+[ERROR]   location: package sun.misc
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[5,35] package jakarta.xml.bind.annotation does not exist
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[6,35] package jakarta.xml.bind.annotation does not exist
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[8,2] cannot find symbol
+[ERROR]   symbol: class XmlRootElement
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[14,6] cannot find symbol
+[ERROR]   symbol:   class XmlElement
+[ERROR]   location: class com.acme.shop.common.LegacyDto
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/Base64Codec.java:[7,20] cannot find symbol
+[ERROR]   symbol:   class BASE64Encoder
+[ERROR]   location: class com.acme.shop.common.Base64Codec
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_verify_test2/shop-common/src/main/java/com/acme/shop/common/CustomItemList.java:[6,19] getFirst() in com.acme.shop.common.CustomItemList cannot implement getFirst() in java.util.List
+[ERROR]   return type java.lang.Object is not compatible with java.lang.String
+[ERROR] -> [Help 1]
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project shop-web: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\dev\AppData\Local\Temp\orw_verify_test2\shop-web\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :shop-common

@@ -1,0 +1,6 @@
+> Task :shop-common:compileJava FAILED
+/workspace/shop-common/src/main/java/com/acme/WebFilter.java:3: error: package javax.servlet does not exist
+import javax.servlet.Filter;
+                    ^
+e: file:///workspace/shop-common/src/main/kotlin/com/acme/SecurityCfg.kt:12:14 Unresolved reference: WebSecurityConfigurerAdapter
+FAILURE: Build failed with an exception.

@@ -53,3 +53,16 @@ Real captures: `tests/fixtures/real/dryrun.log`, `tests/fixtures/real/dryrun.pat
 Decisions: DEC-013
 Known gaps: none
 Next: Phase 5 — `buildlog.py`, `surefire.py`, `verify_tools.py` (`upgrade_verify`, `upgrade_parse_build_log`, `upgrade_test_report`), refined estimates, and real verify capture on `legacy-shop`.
+
+## Phase 5 — Verify Pipeline, Build-Log & Surefire Parsers — 2026-12-09 15:02 UTC
+Gate: PASSED
+Done:
+- Implemented `buildlog.py` (deduplicated Maven `javac` + reactor parser, Gradle `javac`/`kotlinc` + task parser, template normalization, catalogue rule mapping, unclassified grouping).
+- Implemented `surefire.py` (`TEST-*.xml` parser, failure/error grouping, Spring `ApplicationContext` nested cause-chain walking, `SB3-005` / `J21-006` / `JKT-*` mapping, `java-incident-triage-mcp` hand-off suggestions).
+- Implemented `verify_tools.py` (`upgrade_verify`, `upgrade_parse_build_log`, `upgrade_test_report`), registered in `server.py`, and wired verify formatting into `job_tools.py`.
+- Captured real verify `compile.log`, `test.log`, and `surefire-reports/TEST-*.xml` on `legacy-shop`, plus documented Gradle doc sample.
+Tests: 121/121 passed (0 skipped; `UPGRADE_IT_MAVEN=1` dry-run and verify integration tests passed)
+Real captures: `tests/fixtures/real/verify_compile.log`, `tests/fixtures/real/verify_test.log`, `tests/fixtures/real/surefire-reports/TEST-com.acme.shop.web.OrderControllerTest.xml`, `tests/fixtures/real/surefire-reports/TEST-com.acme.shop.web.ShopHealthTest.xml` (plus doc sample `gradle_build_doc_sample.log`)
+Decisions: DEC-014
+Known gaps: none
+Next: Phase 6 — `report_tools.py`, `prompts.py`, `README.md`, `CHANGELOG.md`, tests 16–17, `uv build` + wheel smoke install, and mandatory self-review.

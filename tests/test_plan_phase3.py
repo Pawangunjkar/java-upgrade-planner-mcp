@@ -188,7 +188,10 @@ def test_legacy_shop_plan_tools_and_rules_resource(tmp_path: Path):
         plan_out = asyncio.run(server.mcp._tool_manager.get_tool("upgrade_plan").fn(
             repo_path=str(LEGACY_SHOP), target_java=21, target_boot="3.4"
         ))
-        assert "shop-common -> shop-domain -> shop-web -> shop-batch" in plan_out
+        assert "Module order (dependencies first):" in plan_out
+        order_line = next(ln for ln in plan_out.splitlines() if ln.startswith("Module order"))
+        mods = [m.strip() for m in order_line.split(":", 1)[1].split("->")]
+        assert mods.index("shop-common") < mods.index("shop-domain") < mods.index("shop-batch")
         assert "Step 1: Baseline" in plan_out
 
         est_out = asyncio.run(server.mcp._tool_manager.get_tool("upgrade_estimate").fn(

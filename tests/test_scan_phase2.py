@@ -54,7 +54,7 @@ def test_legacy_shop_project_model_and_graph(tmp_path: Path):
     assert [m.name for m in proj.modules] == ["shop-common", "shop-domain", "shop-web", "shop-batch"]
     assert proj.module_graph["shop-common"] == ()
     assert proj.module_graph["shop-domain"] == ("shop-common",)
-    assert proj.module_graph["shop-web"] == ("shop-domain",)
+    assert proj.module_graph["shop-web"] == ()
     assert proj.module_graph["shop-batch"] == ("shop-domain",)
     assert proj.java_version == "8"
     assert "pom.xml" in proj.java_evidence

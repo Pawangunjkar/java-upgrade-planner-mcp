@@ -31,6 +31,7 @@ from java_upgrade_planner_mcp.rewrite_tools import register_rewrite_tools
 from java_upgrade_planner_mcp.rules import render_rules_markdown
 from java_upgrade_planner_mcp.safety import _guarded, run_tool
 from java_upgrade_planner_mcp.scan_tools import register_scan_tools
+from java_upgrade_planner_mcp.verify_tools import register_verify_tools
 
 _READ_ONLY_ANNOTATIONS = ToolAnnotations(
     readOnlyHint=True,
@@ -59,6 +60,7 @@ except Exception:
 register_scan_tools(mcp, ctx)
 register_plan_tools(mcp, ctx)
 register_rewrite_tools(mcp, ctx)
+register_verify_tools(mcp, ctx)
 register_job_tools(mcp, ctx)
 
 
