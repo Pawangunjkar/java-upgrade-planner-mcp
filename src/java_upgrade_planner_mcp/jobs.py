@@ -346,7 +346,7 @@ class JobManager:
                         if not raw_line:
                             break
                         text_line = raw_line.decode("utf-8", errors="replace")
-                        lf.write(redact_text(text_line))
+                        lf.write(redact_text(text_line.rstrip("\r\n")) + "\n")
                         lf.flush()
             rc = proc.wait()
         finally:

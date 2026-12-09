@@ -144,7 +144,9 @@ async def upgrade_check_environment() -> str:
         roots = ", ".join(str(r) for r in ctx.settings.allowed_roots)
         java_info = _probe_binary("java", ["-version"])
         javac_info = _probe_binary("javac", ["-version"])
-        jdeps_info = _probe_binary("jdeps", ["-version"])
+        from .scanner import find_jdeps_binary
+        _jd, _jd_lbl = find_jdeps_binary(0, ctx)
+        jdeps_info = f"{_jd} ({_jd_lbl})" if _jd else "not found"
         mvn_info = _probe_binary("mvn", ["--version"])
         git_info = _probe_binary("git", ["--version"])
         free_space = _format_free_space(ctx.settings.work_dir)

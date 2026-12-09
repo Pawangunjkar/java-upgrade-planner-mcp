@@ -17,43 +17,50 @@
 
 ---
 
+## 📋 Requirements
+
+- **Python 3.10+** and [`uv`](https://docs.astral.sh/uv/) (or `pip`).
+- **Static tools** (scan, findings, properties, dependencies, estimate, plan, build-log and test-report parsing) need nothing else.
+- **`upgrade_rewrite_dry_run` and `upgrade_verify`** need **Maven 3.6+** and a JDK at least as new as the target Java (JDK 21+ for `target_java=21`), plus `UPGRADE_ALLOW_BUILD=true`.
+  Maven is started with the JDK from `UPGRADE_JDKS` for the target version; if none is configured and `JAVA_HOME` is older than the target, the server uses the JDK of the `java` on `PATH` and says so in the job output.
+- **`upgrade_jdeps` and `upgrade_check_jvm_flags`** use `jdeps`/`java` from `UPGRADE_JDKS`, then the JDK of the `java` on `PATH`.
+- `upgrade_check_environment` shows which JDK, Maven and `jdeps` each tool will use.
+
+---
+
 ## 📥 Installation & Client Configuration
 
-### Quick Run (`uvx` / `pip`)
+This package is not on PyPI. Install it straight from GitHub.
+
+### Run with `uvx` (recommended)
 
 ```bash
-uvx java-upgrade-planner-mcp
-# or
-pip install java-upgrade-planner-mcp
+uvx --from git+https://github.com/Pawangunjkar/java-upgrade-planner-mcp java-upgrade-planner-mcp
+```
+
+### Or install with `pip`
+
+```bash
+pip install git+https://github.com/Pawangunjkar/java-upgrade-planner-mcp
+java-upgrade-planner-mcp
 ```
 
 ### Claude Code
 
 ```bash
-claude mcp add java-upgrade -- uvx java-upgrade-planner-mcp
+claude mcp add java-upgrade -e UPGRADE_ALLOWED_ROOTS=C:/src/my-java-repos -e UPGRADE_ALLOW_BUILD=false -- uvx --from git+https://github.com/Pawangunjkar/java-upgrade-planner-mcp java-upgrade-planner-mcp
 ```
 
-With build verification enabled for a workspace:
-
-```bash
-claude mcp add java-upgrade \
-  -e UPGRADE_ALLOWED_ROOTS=/path/to/your/repos \
-  -e UPGRADE_ALLOW_BUILD=true \
-  -- uvx java-upgrade-planner-mcp
-```
-
-### Claude Desktop
-
-Add to `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS):
+### Claude Desktop / Cursor / Antigravity (`mcpServers` JSON)
 
 ```json
 {
   "mcpServers": {
     "java-upgrade": {
       "command": "uvx",
-      "args": ["java-upgrade-planner-mcp"],
+      "args": ["--from", "git+https://github.com/Pawangunjkar/java-upgrade-planner-mcp", "java-upgrade-planner-mcp"],
       "env": {
-        "UPGRADE_ALLOWED_ROOTS": "/path/to/your/repos",
+        "UPGRADE_ALLOWED_ROOTS": "C:/src/my-java-repos",
         "UPGRADE_ALLOW_BUILD": "false"
       }
     }
@@ -61,24 +68,7 @@ Add to `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/App
 }
 ```
 
-### Cursor (`.cursor/mcp.json`) & Antigravity
-
-```json
-{
-  "mcpServers": {
-    "java-upgrade": {
-      "command": "uvx",
-      "args": ["java-upgrade-planner-mcp"],
-      "env": {
-        "UPGRADE_ALLOWED_ROOTS": "C:\\src\\my-java-repos",
-        "UPGRADE_ALLOW_BUILD": "true"
-      }
-    }
-  }
-}
-```
-
-> On Windows, separate `UPGRADE_ALLOWED_ROOTS` and `UPGRADE_JDKS` entries with `;`. On macOS/Linux, separate them with `:`.
+> On Windows, separate path lists (`*_ALLOWED_ROOTS`) with `;`; on macOS/Linux use `:`. The server speaks stdio by default; set `HOST`/`PORT` (and a token for non-loopback hosts) to serve Streamable HTTP instead.
 
 ---
 
@@ -171,7 +161,7 @@ Findings by module               blocker  behaviour  deprecation   effort
   shop-batch                           8          0            0   S  (2.9)
 ```
 
-2. **Plan & Dry-Run:** `upgrade_plan` orders `shop-common -> shop-web -> shop-domain -> shop-batch` and selects verified recipes (`UpgradeToJava17`, `UpgradeSpringBoot_3_4`, `JavaxMigrationToJakarta`, `UpgradeToJava21`). `upgrade_rewrite_dry_run` produces a 14-file patch (adding `AutoConfiguration.imports`, updating `SecurityConfig`, `OrderRepository`, `persistence.xml`, `application.properties`, `Dockerfile`, and `pom.xml`) without touching `legacy-shop`.
+2. **Plan & Dry-Run:** `upgrade_plan` orders `shop-common -> shop-web -> shop-domain -> shop-batch` and selects verified recipes (`UpgradeToJava17`, `UpgradeSpringBoot_3_4`, `JavaxMigrationToJakarta`, `UpgradeToJava21`). `upgrade_rewrite_dry_run` runs the recipes on a copy and `upgrade_show_diff` lists the changed files per requested recipe (`pom.xml`, `SecurityConfig`, `OrderRepository`, `persistence.xml`, `application.properties`, …); `legacy-shop` itself is never touched.
 3. **Verify:** `upgrade_verify` applies the recipes to a work copy, compiles with `--release 21`, runs tests, and `upgrade_job_status` reports what still needs manual fixes:
 
 ```text
@@ -206,6 +196,21 @@ Test failures & errors (1 group(s)):
 
 ---
 
+## 🧪 Development
+
+```bash
+git clone https://github.com/Pawangunjkar/java-upgrade-planner-mcp
+cd java-upgrade-planner-mcp
+uv sync --extra dev          # or: python -m venv .venv && pip install -e ".[dev]"
+uv run pytest -q
+```
+
+The tests that run real Maven/OpenRewrite jobs on `tests/fixtures/legacy-shop` are skipped unless you set `UPGRADE_IT_MAVEN=1` (they need Maven, a JDK 21+, and network access or a warm `~/.m2`).
+
+`scripts/smoke_stdio.py` starts the server over stdio the way an MCP client does, lists its tools and calls a few of them on the sample fixtures.
+
+---
+
 ## 🤝 Works with `java-incident-triage-mcp` and `test-gap-mcp`
 
 - **`java-incident-triage-mcp`:** When `upgrade_verify` or `upgrade_test_report` encounters a runtime failure (`NoSuchMethodError`, `ClassNotFoundException`, or a Spring `ApplicationContext` startup crash), it outputs exact `triage_classify`, `triage_incident`, `triage_which_jar`, `triage_member_check`, `triage_dependency_path`, or `triage_parse_stack` hand-off calls.
@@ -216,6 +221,12 @@ Test failures & errors (1 group(s)):
 ## ⚠️ Limitations (1.0)
 
 - **Gradle static only:** Reads `settings.gradle(.kts)`, `build.gradle(.kts)`, `gradle/libs.versions.toml`, and `gradle-wrapper.properties` statically; never executes Gradle, convention plugins, or `buildSrc`.
-- **JDK availability:** Flag checks and `upgrade_verify` use `UPGRADE_JDKS` when configured; otherwise they run on the JDK on `PATH` using `--release` and explicitly label which JDK ran.
+- **JDK availability:** Flag checks and `upgrade_verify` use `UPGRADE_JDKS` when configured; otherwise they run on the JDK of the `java` on `PATH` using `--release` and label which JDK ran.
 - **Scope:** Targets Java `17` and `21`, Spring Boot `3.x`, and Jakarta EE `9`/`10`. Spring Boot `4.x` and Jakarta EE `11` are out of scope for `1.0`.
 - **Estimates are estimates:** Effort points are a transparent planning heuristic derived from static findings (or verify errors), not a contractual quote.
+
+---
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).

@@ -290,6 +290,8 @@ def parse_dryrun_log(log_text: str) -> tuple[dict[str, list[str]], str, str, str
     expect_patch_path = False
 
     for raw in log_text.splitlines():
+        if not raw.strip():
+            continue
         if expect_patch_path:
             expect_patch_path = False
             m_p = re.match(r"^\[WARNING\]\s+(.+?)\s*$", raw)

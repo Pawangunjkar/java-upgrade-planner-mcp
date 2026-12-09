@@ -629,12 +629,12 @@ def _run_custom_build_rules(
         r = custom_kinds["lib_min_versions"]
         seen_bld2: set[tuple[str, str, str, int]] = set()
         # Check dependencies and plugins
-        items: list[tuple[str, str, str, str, int]] = [
-            (d.pom_rel, d.group_id, d.artifact_id, d.resolved_version, d.line) for d in project.all_deps
+        items: list[tuple[str, str, str, str, int, str]] = [
+            (d.pom_rel, d.group_id, d.artifact_id, d.resolved_version, d.line, d.note) for d in project.all_deps
         ] + [
-            (pl.pom_rel, pl.group_id, pl.artifact_id, pl.resolved_version, pl.line) for pl in project.all_plugins
+            (pl.pom_rel, pl.group_id, pl.artifact_id, pl.resolved_version, pl.line, "") for pl in project.all_plugins
         ]
-        for pom_rel, g, a, ver, ln in items:
+        for pom_rel, g, a, ver, ln, note in items:
             if not ver or "${" in ver:
                 continue
             for spec in LIB_MIN_VERSIONS:
@@ -656,7 +656,7 @@ def _run_custom_build_rules(
                                 target_mod,
                                 pom_rel,
                                 ln,
-                                f"{spec.display_name} {ver} < {req_min} (min for Java {target_java})",
+                                f"{spec.display_name} {ver} < {req_min} (min for Java {target_java})" + (f"; {note}, so the Boot upgrade moves it" if note.startswith("managed by the Spring Boot BOM") else ""),
                                 scope="build",
                             )
                         )
@@ -747,32 +747,30 @@ def _run_custom_build_rules(
             )
 
 
-def find_jdeps_binary(target_java: int, ctx: "UpgradeContext") -> tuple[Optional[str], str]:
-    """Select `jdeps` executable from `UPGRADE_JDKS` or PATH (preferring JDK 25 over JDK 8 jdeps)."""
-    jdk_home = ctx.settings.jdks.get(str(target_java))
-    if jdk_home:
-        cand = jdk_home / "bin" / ("jdeps.exe" if os.name == "nt" else "jdeps")
-        if cand.is_file():
-            return str(cand), f"JDK {target_java}"
+def _path_java_home() -> Optional[Path]:
+    """The JDK home of the `java` on PATH, from `java -XshowSettings:properties` (follows Windows javapath links)."""
+    java = shutil.which("java")
+    if not java:
+        return None
+    _, out, err = run_tool([java, "-XshowSettings:properties", "-version"], cwd=Path.cwd(), timeout=15)
+    m = re.search(r"^\s*java\.home = (.+)$", (out or "") + "\n" + (err or ""), re.MULTILINE)
+    return Path(m.group(1).strip()) if m else None
 
-    # Check if PATH `java` is newer than PATH `jdeps` (common on Windows when javapath only links java/javac)
+
+def find_jdeps_binary(target_java: int, ctx: "UpgradeContext") -> tuple[Optional[str], str]:
+    """`jdeps` from `UPGRADE_JDKS[target]`, else from the JDK of the `java` on PATH, else `jdeps` on PATH."""
+    exe = "jdeps.exe" if os.name == "nt" else "jdeps"
+    jdk_home = ctx.settings.jdks.get(str(target_java))
+    if jdk_home and (jdk_home / "bin" / exe).is_file():
+        return str(jdk_home / "bin" / exe), f"JDK {target_java} (UPGRADE_JDKS)"
+    home = _path_java_home()
+    if home and (home / "bin" / exe).is_file():
+        _, out, err = run_tool([str(home / "bin" / exe), "-version"], cwd=Path.cwd(), timeout=10)
+        return str(home / "bin" / exe), f"JDK {(out or err).strip()} (the java on PATH)"
     path_jdeps = shutil.which("jdeps")
     if path_jdeps:
-        code, out, err = run_tool([path_jdeps, "-version"], cwd=Path.cwd(), timeout=10)
-        ver_txt = (out or err or "").strip()
-        if ver_txt.startswith("1.8"):
-            # Look for modern JDK alongside PATH javac or standard Program Files\Java\jdk-*
-            java_dir = Path(r"C:\Program Files\Java")
-            if java_dir.is_dir():
-                modern = sorted(
-                    (d / "bin" / "jdeps.exe" for d in java_dir.iterdir() if d.is_dir() and d.name.startswith("jdk-")),
-                    reverse=True,
-                )
-                for m in modern:
-                    if m.is_file():
-                        _, v_out, v_err = run_tool([str(m), "-version"], cwd=Path.cwd(), timeout=10)
-                        return str(m), f"JDK {(v_out or v_err).strip()}"
-        return path_jdeps, f"JDK {ver_txt}"
+        _, out, err = run_tool([path_jdeps, "-version"], cwd=Path.cwd(), timeout=10)
+        return path_jdeps, f"JDK {(out or err).strip()}"
     return None, "unavailable"
 
 

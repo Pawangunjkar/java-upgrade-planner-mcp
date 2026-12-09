@@ -398,7 +398,8 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                     if d.group_id == spec.group_id and d.artifact_id == spec.artifact_id:
                         req = spec.min_java21 if t_java >= 21 else spec.min_java17
                         if version_lt(d.resolved_version, req):
-                            bld_hits.append(f"  ❌ {d.pom_rel}:{d.line}  {spec.display_name} {d.resolved_version} < {req} (Java {t_java})")
+                            bld_hits.append(f"  ❌ {d.pom_rel}:{d.line}  {spec.display_name} {d.resolved_version} < {req} (Java {t_java})"
+                                            + (f" — {d.note}" if d.note else ""))
             for pl in proj.all_plugins:
                 key = (pl.pom_rel, pl.group_id, pl.artifact_id, pl.resolved_version)
                 if key in seen_items or not pl.resolved_version or "${" in pl.resolved_version:

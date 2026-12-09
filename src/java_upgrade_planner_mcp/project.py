@@ -451,7 +451,10 @@ def _inspect_maven_project(
         if ("org.apache.tomcat.embed", "tomcat-embed-core") in m_managed and not any(
             d.artifact_id == "tomcat-embed-core" for d in r_deps
         ):
-            if any(d.artifact_id in ("spring-boot-starter-web", "spring-boot-starter-tomcat") for d in r_deps):
+            starter = next(
+                (d for d in r_deps if d.artifact_id in ("spring-boot-starter-web", "spring-boot-starter-tomcat")), None
+            )
+            if starter is not None:
                 r_deps.append(
                     DeclaredDependency(
                         pom_rel=pdata.rel_path,
@@ -461,14 +464,15 @@ def _inspect_maven_project(
                         resolved_version=m_managed[("org.apache.tomcat.embed", "tomcat-embed-core")],
                         scope="compile",
                         section="dependencyManagement",
-                        line=1,
-                        note="managed by Boot BOM",
+                        line=starter.line,
+                        note=f"managed by the Spring Boot BOM, via {starter.artifact_id}",
                     )
                 )
 
         # Mockito version if managed
         if ("org.mockito", "mockito-core") in m_managed and not any(d.artifact_id == "mockito-core" for d in r_deps):
-            if any(d.artifact_id == "spring-boot-starter-test" for d in r_deps):
+            starter = next((d for d in r_deps if d.artifact_id == "spring-boot-starter-test"), None)
+            if starter is not None:
                 r_deps.append(
                     DeclaredDependency(
                         pom_rel=pdata.rel_path,
@@ -478,8 +482,8 @@ def _inspect_maven_project(
                         resolved_version=m_managed[("org.mockito", "mockito-core")],
                         scope="test",
                         section="dependencyManagement",
-                        line=1,
-                        note="managed by Boot BOM",
+                        line=starter.line,
+                        note=f"managed by the Spring Boot BOM, via {starter.artifact_id}",
                     )
                 )
 

@@ -22,7 +22,6 @@ from java_upgrade_planner_mcp.rewrite import (
     get_recipe_index,
     parse_recipe_list,
 )
-from java_upgrade_planner_mcp.rules.flags import select_java_binary
 from java_upgrade_planner_mcp.safety import SafetyError, _clamp, _guarded, resolve_allowed
 from java_upgrade_planner_mcp.workcopy import create_workcopy
 
@@ -52,18 +51,13 @@ def _find_jdk_home_for_maven(ctx: "UpgradeContext", target_java: int = 21) -> di
     if jdk_home and jdk_home.is_dir():
         env["JAVA_HOME"] = str(jdk_home)
         return env
-    # If environment JAVA_HOME is Java 8 while PATH has modern JDK (e.g. JDK 25), prefer PATH JDK
-    java_exe, _, _ = select_java_binary(target_java, ctx)
-    if java_exe:
-        cand = Path(java_exe).resolve().parent.parent
-        if (cand / "bin" / ("javac.exe" if os.name == "nt" else "javac")).is_file():
-            env["JAVA_HOME"] = str(cand)
-        else:
-            prog_java = Path(r"C:\Program Files\Java")
-            if prog_java.is_dir():
-                jdks = sorted((d for d in prog_java.iterdir() if d.is_dir() and d.name.startswith("jdk-")), reverse=True)
-                if jdks:
-                    env["JAVA_HOME"] = str(jdks[0])
+    # JAVA_HOME (which Maven uses) often still points at an old JDK while PATH has a modern one:
+    # run Maven on the JDK of the `java` on PATH (UPGRADE_JDKS overrides this above).
+    from java_upgrade_planner_mcp.scanner import _path_java_home
+
+    home = _path_java_home()
+    if home is not None and (home / "bin" / ("javac.exe" if os.name == "nt" else "javac")).is_file():
+        env["JAVA_HOME"] = str(home)
     return env
 
 
@@ -82,7 +76,17 @@ def _format_dryrun_summary(job: "JobRecord") -> str:
 
     files = res.get("files", [])
     by_mod = res.get("by_module", {})
-    by_rec = res.get("by_recipe", {})
+    # OpenRewrite lists every recipe in the chain for a file; show the ones that were asked for.
+    active = set(res.get("active_recipes", []))
+
+    def _asked(recipes: list) -> list:
+        picked = [r for r in recipes if r in active]
+        return picked or list(recipes)[:1]
+
+    by_rec: dict = {}
+    for f in files:
+        for rid in _asked(f.get("recipes", [])):
+            by_rec[rid] = by_rec.get(rid, 0) + 1
     added_files = [f["path"] for f in files if f.get("status") == "added"]
     deleted_files = [f["path"] for f in files if f.get("status") == "deleted"]
 
@@ -102,13 +106,13 @@ def _format_dryrun_summary(job: "JobRecord") -> str:
             lines.append(f"  • {m:<24} {plural(cnt, 'file')}")
 
     if by_rec:
-        lines.extend(["", "Files by top recipe:"])
+        lines.extend(["", "Files by requested recipe:"])
         for rid, cnt in sorted(by_rec.items(), key=lambda kv: (-kv[1], kv[0]))[:15]:
             lines.append(f"  • {rid:<60} {plural(cnt, 'file')}")
 
     lines.extend(["", f"{'File':<58} {'Status':<9} {'+':>5} {'-':>5}  Recipes"])
     for f in files:
-        recs = ", ".join(r.rsplit(".", 1)[-1] for r in f.get("recipes", [])[:3])
+        recs = ", ".join(r.rsplit(".", 1)[-1] for r in _asked(f.get("recipes", [])))
         lines.append(
             f"  {clip(f['path'], 56):<56} {f['status']:<9} {f['added']:>5} {f['deleted']:>5}  {recs}"
         )
@@ -207,7 +211,7 @@ def register_rewrite_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                     "ℹ️ Building is off. Set UPGRADE_ALLOW_BUILD=true to let this server run Maven "
                     "on a copy of the repository (runs the project's plugins and tests).\n\n"
                     "Next\n"
-                    f"  1. {call('upgrade_plan', repo_path=str(repo_root), target_java=21, target_boot=proj.boot_version or None)}"
+                    f"  1. {call('upgrade_plan', repo_path=str(repo_root), target_java=21, target_boot='3.4' if proj.boot_version else None)}"
                 )
 
             if ctx.settings.maven_offline:

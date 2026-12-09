@@ -2,6 +2,13 @@
 
 ## [1.0.0] - 2026-12-09
 
+### Fixed (review before first release)
+- Mockito and Tomcat versions managed by the Spring Boot BOM now point at the starter that brings them in, and `BLD-002` says the Boot upgrade moves them, instead of reporting a line with no version on it.
+- `jdeps` and the Maven JDK are taken from `UPGRADE_JDKS`, then from the JDK of the `java` on `PATH`; before, a JDK 8 `JAVA_HOME` could be picked for a Java 21 target. `upgrade_check_environment` shows the `jdeps` that will be used.
+- `upgrade_show_diff` / dry-run summaries list only the recipes you asked for, and the dry-run log parser no longer stops at blank lines.
+- Job logs no longer get doubled line endings on Windows.
+- The dry-run "Next" hint uses a real `target_boot` value instead of a placeholder.
+
 ### Added
 - **Environment & Safety Core:** `upgrade_check_environment`, path guard (`UPGRADE_ALLOWED_ROOTS`, symlink/junction/UNC/device/NUL checks), copy-only build isolation under `UPGRADE_WORK_DIR` with `.java-upgrade-planner-workcopy` marker and 50k-file / 2 GB limits, `UPGRADE_ALLOW_BUILD` opt-in gate, allowlisted subprocesses with validated recipe/coordinate/module/`UPGRADE_MAVEN_ARGS`, centralized secret redaction + 40 KB cap in `@_guarded`, and background `JobManager` with Windows/POSIX process-tree cancellation and `jobs.json` persistence.
 - **Project Model & Rule Catalogue (`upgrade://rules`):** Static multi-module Maven (`pom.xml` properties, parents, BOMs, profile modules, inter-module graph) and static Gradle (`settings.gradle(.kts)`, `build.gradle(.kts)`, `libs.versions.toml`, `gradle-wrapper.properties`) readers; 85-rule catalogue covering Java 8->11 (`J11-*`), Java 11->17 (`J17-*`), Java 17->21 (`J21-*`), Build/Libraries/Docker/CI/Wrappers (`BLD-*` with verified `LIB_MIN_VERSIONS`), JVM flags (`FLG-001` verified via real JDK runs), `javax.* -> jakarta.*` (`JKT-*` across 28 namespaces + XML + keys + JAR constant pools + containers, with `JKT_STAY_PACKAGES` & JSR-305 negative guards), Spring Boot 2->3 (`SB3-001..017`), and `SB3-PROPS` reading target Boot's `spring-configuration-metadata.json` directly from `~/.m2` jars.
