@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import subprocess
 import threading
@@ -303,7 +304,16 @@ class JobManager:
         else:
             popen_kwargs["start_new_session"] = True
 
-        proc = subprocess.Popen(args, **popen_kwargs)
+        resolved_args = list(args)
+        exe_raw = resolved_args[0]
+        if not Path(exe_raw).is_absolute() and os.sep not in exe_raw and "/" not in exe_raw:
+            found_exe = shutil.which(exe_raw)
+            if not found_exe and exe_raw.lower() == "mvn":
+                found_exe = shutil.which("mvn.cmd")
+            if found_exe:
+                resolved_args[0] = found_exe
+
+        proc = subprocess.Popen(resolved_args, **popen_kwargs)
         with self._lock:
             if self.is_cancelled(job_id):
                 kill_process_tree(proc)

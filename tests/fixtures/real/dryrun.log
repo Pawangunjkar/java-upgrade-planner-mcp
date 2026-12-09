@@ -1,0 +1,417 @@
+mvn : WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+At line:7 char:1
++ mvn -B --no-transfer-progress "-Dstyle.color=never" test-compile "-Dm ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: A term...has been called:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner 
+(file:/D:/Build_Software_ANT_MAVEN/apache-maven-3.9.11-bin/apache-maven-3.9.11/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] legacy-shop                                                        [pom]
+[INFO] shop-common                                                        [jar]
+[INFO] shop-domain                                                        [jar]
+[INFO] shop-web                                                           [jar]
+[INFO] shop-batch                                                         [jar]
+[INFO] 
+[INFO] ---------------------< com.acme.shop:legacy-shop >----------------------
+[INFO] Building legacy-shop 1.0.0                                         [1/5]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- rewrite:6.46.1:dryRunNoFork (default-cli) @ legacy-shop ---
+[INFO] REWRITE: Delaying execution to the end of multi-module project for com.acme.shop:legacy-shop:1.0.0
+[INFO] 
+[INFO] ---------------------< com.acme.shop:shop-common >----------------------
+[INFO] Building shop-common 1.0.0                                         [2/5]
+[INFO]   from shop-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ shop-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-common\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-common\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ shop-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 7 source files to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-common\target\classes
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/Base64Codec.java:[3,16] cannot find symbol
+  symbol:   class BASE64Encoder
+  location: package sun.misc
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[5,33] package javax.xml.bind.annotation does not exist
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[6,33] package javax.xml.bind.annotation does not exist
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[8,2] cannot find symbol
+  symbol: class XmlRootElement
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java:[14,6] cannot find symbol
+  symbol:   class XmlElement
+  location: class com.acme.shop.common.LegacyDto
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/Base64Codec.java:[7,20] cannot find symbol
+  symbol:   class BASE64Encoder
+  location: class com.acme.shop.common.Base64Codec
+[WARNING] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/LegacyResource.java:[11,20] finalize() in java.lang.Object has been deprecated and marked for removal
+[WARNING] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/LegacyResource.java:[15,18] finalize() in java.lang.Object has been deprecated and marked for removal
+[ERROR] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-common/src/main/java/com/acme/shop/common/CustomItemList.java:[6,19] getFirst() in com.acme.shop.common.CustomItemList cannot implement getFirst() in java.util.List
+  return type java.lang.Object is not compatible with java.lang.String
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ shop-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ shop-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 1 source file to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-common\target\test-classes
+[INFO] 
+[INFO] --- rewrite:6.46.1:dryRunNoFork (default-cli) @ shop-common ---
+[INFO] REWRITE: Delaying execution to the end of multi-module project for com.acme.shop:shop-common:1.0.0
+[INFO] 
+[INFO] ---------------------< com.acme.shop:shop-domain >----------------------
+[INFO] Building shop-domain 1.0.0                                         [3/5]
+[INFO]   from shop-domain\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ shop-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 0 resource
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ shop-domain ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 3 source files to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-domain\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ shop-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-domain\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ shop-domain ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 1 source file to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-domain\target\test-classes
+[INFO] 
+[INFO] --- rewrite:6.46.1:dryRunNoFork (default-cli) @ shop-domain ---
+[INFO] REWRITE: Delaying execution to the end of multi-module project for com.acme.shop:shop-domain:1.0.0
+[INFO] 
+[INFO] -----------------------< com.acme.shop:shop-web >-----------------------
+[INFO] Building shop-web 1.0.0                                            [4/5]
+[INFO]   from shop-web\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ shop-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ shop-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 4 source files to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-web\target\classes
+[INFO] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-web/src/main/java/com/acme/shop/web/SecurityConfig.java: C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-web\src\main\java\com\acme\shop\web\SecurityConfig.java uses or overrides a deprecated API.
+[INFO] /C:/Users/dev/AppData/Local/Temp/orw_dry_test/shop-web/src/main/java/com/acme/shop/web/SecurityConfig.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ shop-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-web\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ shop-web ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 1 source file to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-web\target\test-classes
+[INFO] 
+[INFO] --- rewrite:6.46.1:dryRunNoFork (default-cli) @ shop-web ---
+[INFO] REWRITE: Delaying execution to the end of multi-module project for com.acme.shop:shop-web:1.0.0
+[INFO] 
+[INFO] ----------------------< com.acme.shop:shop-batch >----------------------
+[INFO] Building shop-batch 1.0.0                                          [5/5]
+[INFO]   from shop-batch\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ shop-batch ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-batch\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-batch\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ shop-batch ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 1 source file to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-batch\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ shop-batch ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-batch\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ shop-batch ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 1 source file to C:\Users\dev\AppData\Local\Temp\orw_dry_test\shop-batch\target\test-classes
+[INFO] 
+[INFO] --- rewrite:6.46.1:dryRunNoFork (default-cli) @ shop-batch ---
+[INFO] Using active recipe(s) [org.openrewrite.java.migrate.UpgradeToJava21, org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4, org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta]
+[INFO] Using active styles(s) []
+[INFO] Validating active recipes...
+[INFO] Project [legacy-shop] Resolving Poms...
+[INFO] Project [legacy-shop] Parsing source files
+[INFO] Project [shop-common] Parsing source files
+[INFO] Project [shop-domain] Parsing source files
+[INFO] Project [shop-web] Parsing source files
+[INFO] Project [shop-batch] Parsing source files
+[INFO] Running recipe(s)...
+[WARNING] These recipes would generate a new file shop-web\src\main\resources\META-INF\spring\org.springframework.boot.autoconfigure.AutoConfiguration.imports:
+[WARNING]     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                         org.openrewrite.java.spring.boot2.MoveAutoConfigurationToImportsFile
+[WARNING] These recipes would make changes to pom.xml:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeToJava8
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]                         org.openrewrite.maven.UpdateMavenProjectPropertyJavaVersion
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]                         org.openrewrite.maven.UpdateMavenProjectPropertyJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]                     org.openrewrite.maven.UpdateMavenProjectPropertyJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]                 org.openrewrite.maven.UpdateMavenProjectPropertyJavaVersion
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                             org.openrewrite.maven.UpgradeParentVersion
+[WARNING]                         org.openrewrite.maven.UpgradeParentVersion
+[WARNING]                     org.openrewrite.maven.UpgradeParentVersion
+[WARNING]                 org.openrewrite.maven.UpgradeParentVersion
+[WARNING]             org.openrewrite.maven.UpgradeParentVersion: {groupId=org.springframework.boot, artifactId=spring-boot-starter-parent, newVersion=3.4.x}
+[WARNING] These recipes would make changes to .github\workflows\ci.yml:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradePluginsForJava11
+[WARNING]                     org.openrewrite.github.SetupJavaUpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradePluginsForJava17
+[WARNING]                 org.openrewrite.github.SetupJavaUpgradeJavaVersion
+[WARNING]         org.openrewrite.github.SetupJavaUpgradeJavaVersion
+[WARNING] These recipes would make changes to Dockerfile:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]                         org.openrewrite.java.migrate.UpgradeDockerImageVersion
+[WARNING]                             org.openrewrite.docker.ChangeFrom
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]                     org.openrewrite.java.migrate.UpgradeDockerImageVersion
+[WARNING]                         org.openrewrite.docker.ChangeFrom
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]                 org.openrewrite.java.migrate.UpgradeDockerImageVersion
+[WARNING]                     org.openrewrite.docker.ChangeFrom
+[WARNING] These recipes would make changes to shop-common\src\main\java\com\acme\shop\common\CustomItemList.java:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.util.SequencedCollection
+[WARNING]             org.openrewrite.java.migrate.util.ListFirstAndLast
+[WARNING] These recipes would make changes to shop-common\src\main\java\com\acme\shop\common\LegacyDto.java:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                             org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0
+[WARNING]                                 org.openrewrite.java.migrate.jakarta.JakartaEE10
+[WARNING]                                     org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta
+[WARNING]                                         org.openrewrite.java.migrate.jakarta.JavaxAnnotationMigrationToJakartaAnnotation
+[WARNING]                                             org.openrewrite.java.ChangePackage
+[WARNING]                                         org.openrewrite.java.migrate.jakarta.JavaxXmlBindMigrationToJakartaXmlBind
+[WARNING]                                             org.openrewrite.java.ChangePackage
+[WARNING] These recipes would make changes to shop-domain\src\main\java\com\acme\shop\domain\OrderEntity.java:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                             org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0
+[WARNING]                                 org.openrewrite.java.migrate.jakarta.JakartaEE10
+[WARNING]                                     org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta
+[WARNING]                                         org.openrewrite.java.migrate.jakarta.JavaxPersistenceToJakartaPersistence
+[WARNING]                                             org.openrewrite.java.ChangePackage
+[WARNING]                                         org.openrewrite.java.migrate.jakarta.JavaxValidationMigrationToJakartaValidation
+[WARNING]                                             org.openrewrite.java.ChangePackage
+[WARNING]                             org.openrewrite.hibernate.MigrateToHibernate61
+[WARNING]                                 org.openrewrite.hibernate.MigrateToHibernate60
+[WARNING]                                     org.openrewrite.hibernate.MigrateBooleanMappings
+[WARNING] These recipes would make changes to shop-domain\src\main\java\com\acme\shop\domain\OrderRepository.java:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                             org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0
+[WARNING]                                 org.openrewrite.java.spring.data.UpgradeSpringData_3_0
+[WARNING]                                     org.openrewrite.java.spring.data.MigratePagingAndSortingRepository
+[WARNING] These recipes would make changes to shop-domain\src\main\resources\META-INF\persistence.xml:
+[WARNING]     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                         org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0
+[WARNING]                             org.openrewrite.java.migrate.jakarta.JakartaEE10
+[WARNING]                                 org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta
+[WARNING]                                     org.openrewrite.java.migrate.javaee8
+[WARNING]                                         org.openrewrite.java.migrate.javaee7
+[WARNING]                                             org.openrewrite.java.migrate.JpaCacheProperties
+[WARNING]                                     org.openrewrite.java.migrate.jakarta.JavaxPersistenceXmlToJakartaPersistenceXml
+[WARNING]                                         org.openrewrite.xml.ChangeTagAttribute
+[WARNING] These recipes would make changes to shop-web\pom.xml:
+[WARNING]     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                         org.openrewrite.maven.UpgradeParentVersion
+[WARNING]                         org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0
+[WARNING]                             org.openrewrite.java.migrate.jakarta.JakartaEE10
+[WARNING]                                 org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta
+[WARNING]                                     org.openrewrite.java.migrate.jakarta.JavaxServletToJakartaServlet
+[WARNING]                                         org.openrewrite.java.dependencies.AddDependency
+[WARNING]                     org.openrewrite.maven.UpgradeParentVersion
+[WARNING]                 org.openrewrite.maven.UpgradeParentVersion
+[WARNING]             org.openrewrite.maven.UpgradeParentVersion
+[WARNING]         org.openrewrite.maven.UpgradeParentVersion: {groupId=org.springframework.boot, artifactId=spring-boot-starter-parent, newVersion=3.4.x}
+[WARNING] These recipes would make changes to shop-web\src\main\java\com\acme\shop\web\RequestIdFilter.java:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                             org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0
+[WARNING]                                 org.openrewrite.java.migrate.jakarta.JakartaEE10
+[WARNING]                                     org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta
+[WARNING]                                         org.openrewrite.java.migrate.jakarta.JavaxServletToJakartaServlet
+[WARNING]                                             org.openrewrite.java.ChangePackage
+[WARNING] These recipes would make changes to shop-web\src\main\java\com\acme\shop\web\SecurityConfig.java:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                             org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7
+[WARNING]                                 org.openrewrite.java.spring.security5.UpgradeSpringSecurity_5_7
+[WARNING]                                     org.openrewrite.java.spring.security5.WebSecurityConfigurerAdapter
+[WARNING]                             org.openrewrite.java.spring.security6.UpgradeSpringSecurity_6_0
+[WARNING]                                 org.openrewrite.java.spring.security5.UpgradeSpringSecurity_5_8
+[WARNING]                                     org.openrewrite.java.spring.boot2.HttpSecurityLambdaDsl
+[WARNING]                                     org.openrewrite.java.spring.security5.AuthorizeHttpRequests
+[WARNING]                                     org.openrewrite.java.spring.security5.UseNewRequestMatchers
+[WARNING]                                     org.openrewrite.java.spring.security5.ReplaceGlobalMethodSecurityWithMethodSecurity
+[WARNING] These recipes would make changes to shop-web\src\main\java\com\acme\shop\web\ShopApplication.java:
+[WARNING]     org.openrewrite.java.migrate.UpgradeToJava21
+[WARNING]         org.openrewrite.java.migrate.UpgradeToJava17
+[WARNING]             org.openrewrite.java.migrate.Java8toJava11
+[WARNING]                 org.openrewrite.java.migrate.UpgradeBuildToJava11
+[WARNING]                     org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]             org.openrewrite.java.migrate.UpgradeBuildToJava17
+[WARNING]                 org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.migrate.UpgradeBuildToJava21
+[WARNING]             org.openrewrite.java.migrate.UpgradeJavaVersion
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                             org.openrewrite.java.spring.boot2.MoveAutoConfigurationToImportsFile
+[WARNING] These recipes would make changes to shop-web\src\main\resources\application.properties:
+[WARNING]     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+[WARNING]         org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3
+[WARNING]             org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+[WARNING]                 org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_1
+[WARNING]                     org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+[WARNING]                         org.openrewrite.java.spring.boot3.MigrateMaxHttpHeaderSize
+[WARNING]                             org.openrewrite.java.spring.ChangeSpringPropertyKey
+[WARNING]                         org.openrewrite.java.spring.boot3.SpringBootProperties_3_0
+[WARNING]                             org.openrewrite.java.spring.ChangeSpringPropertyKey
+[WARNING] Patch file available:
+[WARNING]     C:\Users\dev\AppData\Local\Temp\orw_dry_test\target\rewrite\rewrite.patch
+[WARNING] Estimate time saved: 3h 35m
+[WARNING] Run 'mvn rewrite:run' to apply the recipes.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for legacy-shop 1.0.0:
+[INFO] 
+[INFO] legacy-shop ........................................ SUCCESS [  0.696 s]
+[INFO] shop-common ........................................ SUCCESS [  1.485 s]
+[INFO] shop-domain ........................................ SUCCESS [  0.794 s]
+[INFO] shop-web ........................................... SUCCESS [  0.914 s]
+[INFO] shop-batch ......................................... SUCCESS [ 30.042 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  34.280 s
+[INFO] Finished at: 2026-12-09T20:18:29+05:30
+[INFO] ------------------------------------------------------------------------

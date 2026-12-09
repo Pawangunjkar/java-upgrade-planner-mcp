@@ -1,0 +1,264 @@
+diff --git a/shop-web/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports b/shop-web/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+new file mode 100644
+index 0000000..89c8058
+--- /dev/null
++++ b/shop-web/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+@@ -0,0 +1 @@ org.openrewrite.config.CompositeRecipe
++com.acme.shop.web.ShopAutoConfig
+\ No newline at end of file
+
+diff --git a/pom.xml b/pom.xml
+index 1eb4e72..9c143ba 100755
+--- a/pom.xml
++++ b/pom.xml
+@@ -7,7 +7,7 @@ org.openrewrite.config.CompositeRecipe
+     <parent>
+         <groupId>org.springframework.boot</groupId>
+         <artifactId>spring-boot-starter-parent</artifactId>
+-        <version>2.7.18</version>
++        <version>3.4.13</version>
+         <relativePath/>
+     </parent>
+ 
+@@ -17,7 +17,7 @@
+     <packaging>pom</packaging>
+ 
+     <properties>
+-        <java.version>1.8</java.version>
++        <java.version>21</java.version>
+     </properties>
+ 
+     <modules>
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 52f7cdb..b46cc4a 100755
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -8,5 +8,5 @@ org.openrewrite.config.CompositeRecipe
+       - uses: actions/setup-java@v4
+         with:
+           distribution: temurin
+-          java-version: 8
++          java-version: 21
+       - run: mvn -B test
+
+diff --git a/Dockerfile b/Dockerfile
+index 2d3e40e..1850341 100755
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,4 +1,4 @@ org.openrewrite.config.CompositeRecipe
+-FROM openjdk:8-jre
++FROM eclipse-temurin:21-jre
+ WORKDIR /app
+ ENV JAVA_OPTS="-XX:MaxPermSize=256m -XX:+UseConcMarkSweepGC -XX:+PrintGCDateStamps"
+ COPY shop-web/target/shop-web-1.0.0.jar app.jar
+
+diff --git a/shop-common/src/main/java/com/acme/shop/common/CustomItemList.java b/shop-common/src/main/java/com/acme/shop/common/CustomItemList.java
+index 62ec5f3..ef863d1 100755
+--- a/shop-common/src/main/java/com/acme/shop/common/CustomItemList.java
++++ b/shop-common/src/main/java/com/acme/shop/common/CustomItemList.java
+@@ -4,7 +4,7 @@ org.openrewrite.config.CompositeRecipe
+ 
+ public class CustomItemList extends ArrayList<String> {
+     public Object getFirst() {
+-        return isEmpty() ? null : get(0);
++        return isEmpty() ? null : getFirst();
+     }
+ }
+ 
+
+diff --git a/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java b/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java
+index f5c9bc7..53a2faa 100755
+--- a/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java
++++ b/shop-common/src/main/java/com/acme/shop/common/LegacyDto.java
+@@ -1,9 +1,9 @@ org.openrewrite.config.CompositeRecipe
+ package com.acme.shop.common;
+ 
+-import javax.annotation.Nonnull;
++import jakarta.annotation.Nonnull;
+ import javax.sql.DataSource;
+-import javax.xml.bind.annotation.XmlElement;
+-import javax.xml.bind.annotation.XmlRootElement;
++import jakarta.xml.bind.annotation.XmlElement;
++import jakarta.xml.bind.annotation.XmlRootElement;
+ 
+ @XmlRootElement(name = "legacyDto")
+ public class LegacyDto {
+
+diff --git a/shop-domain/src/main/java/com/acme/shop/domain/OrderEntity.java b/shop-domain/src/main/java/com/acme/shop/domain/OrderEntity.java
+index 029632c..5b04aa4 100755
+--- a/shop-domain/src/main/java/com/acme/shop/domain/OrderEntity.java
++++ b/shop-domain/src/main/java/com/acme/shop/domain/OrderEntity.java
+@@ -1,13 +1,13 @@ org.openrewrite.config.CompositeRecipe
+ package com.acme.shop.domain;
+ 
+-import org.hibernate.annotations.Type;
+ import org.hibernate.annotations.TypeDef;
+-
+-import javax.persistence.Entity;
+-import javax.persistence.GeneratedValue;
+-import javax.persistence.Id;
+-import javax.persistence.Table;
+-import javax.validation.constraints.NotBlank;
++import org.hibernate.type.YesNoConverter;
++import jakarta.persistence.Convert;
++import jakarta.persistence.Entity;
++import jakarta.persistence.GeneratedValue;
++import jakarta.persistence.Id;
++import jakarta.persistence.Table;
++import jakarta.validation.constraints.NotBlank;
+ 
+ @Entity
+ @Table(name = "shop_orders")
+@@ -21,7 +21,7 @@
+     @NotBlank
+     private String reference;
+ 
+-    @Type(type = "yes_no")
++    @Convert(converter = YesNoConverter.class)
+     private boolean expedited;
+ 
+     public Long getId() {
+
+diff --git a/shop-domain/src/main/java/com/acme/shop/domain/OrderRepository.java b/shop-domain/src/main/java/com/acme/shop/domain/OrderRepository.java
+index ac7e8f0..2288090 100755
+--- a/shop-domain/src/main/java/com/acme/shop/domain/OrderRepository.java
++++ b/shop-domain/src/main/java/com/acme/shop/domain/OrderRepository.java
+@@ -1,7 +1,8 @@ org.openrewrite.config.CompositeRecipe
+ package com.acme.shop.domain;
+ 
++import org.springframework.data.repository.CrudRepository;
+ import org.springframework.data.repository.PagingAndSortingRepository;
+ 
+-public interface OrderRepository extends PagingAndSortingRepository<OrderEntity, Long> {
++public interface OrderRepository extends PagingAndSortingRepository<OrderEntity, Long>, CrudRepository<OrderEntity, Long> {
+ }
+ 
+
+diff --git a/shop-domain/src/main/resources/META-INF/persistence.xml b/shop-domain/src/main/resources/META-INF/persistence.xml
+index 9a86ae4..780ce8f 100755
+--- a/shop-domain/src/main/resources/META-INF/persistence.xml
++++ b/shop-domain/src/main/resources/META-INF/persistence.xml
+@@ -1,10 +1,11 @@ org.openrewrite.config.CompositeRecipe
+ <?xml version="1.0" encoding="UTF-8"?>
+-<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
++<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+-             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
+-             version="2.2">
++             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
++             version="3.0">
+     <persistence-unit name="shopPU">
+         <class>com.acme.shop.domain.OrderEntity</class>
++        <shared-cache-mode>NONE</shared-cache-mode>
+     </persistence-unit>
+ </persistence>
+ 
+
+diff --git a/shop-web/pom.xml b/shop-web/pom.xml
+index 267fee2..dedd734 100755
+--- a/shop-web/pom.xml
++++ b/shop-web/pom.xml
+@@ -19,6 +19,10 @@ org.openrewrite.config.CompositeRecipe
+             <version>1.0.0</version>
+         </dependency>
+         <dependency>
++            <groupId>jakarta.servlet</groupId>
++            <artifactId>jakarta.servlet-api</artifactId>
++        </dependency>
++        <dependency>
+             <groupId>org.springframework.boot</groupId>
+             <artifactId>spring-boot-starter-web</artifactId>
+         </dependency>
+
+diff --git a/shop-web/src/main/java/com/acme/shop/web/RequestIdFilter.java b/shop-web/src/main/java/com/acme/shop/web/RequestIdFilter.java
+index bf4c363..290103b 100755
+--- a/shop-web/src/main/java/com/acme/shop/web/RequestIdFilter.java
++++ b/shop-web/src/main/java/com/acme/shop/web/RequestIdFilter.java
+@@ -1,10 +1,10 @@ org.openrewrite.config.CompositeRecipe
+ package com.acme.shop.web;
+ 
+-import javax.servlet.Filter;
+-import javax.servlet.FilterChain;
+-import javax.servlet.ServletException;
+-import javax.servlet.ServletRequest;
+-import javax.servlet.ServletResponse;
++import jakarta.servlet.Filter;
++import jakarta.servlet.FilterChain;
++import jakarta.servlet.ServletException;
++import jakarta.servlet.ServletRequest;
++import jakarta.servlet.ServletResponse;
+ import java.io.IOException;
+ 
+ public class RequestIdFilter implements Filter {
+
+diff --git a/shop-web/src/main/java/com/acme/shop/web/SecurityConfig.java b/shop-web/src/main/java/com/acme/shop/web/SecurityConfig.java
+index dee9589..6245e30 100755
+--- a/shop-web/src/main/java/com/acme/shop/web/SecurityConfig.java
++++ b/shop-web/src/main/java/com/acme/shop/web/SecurityConfig.java
+@@ -1,18 +1,20 @@ org.openrewrite.config.CompositeRecipe
+ package com.acme.shop.web;
+ 
++import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
++import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
++import org.springframework.security.web.SecurityFilterChain;
+ 
+ @Configuration
+-@EnableGlobalMethodSecurity(prePostEnabled = true)
+-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+-    @Override
+-    protected void configure(HttpSecurity http) throws Exception {
+-        http.authorizeRequests()
+-            .antMatchers("/orders/**").permitAll()
+-            .anyRequest().authenticated();
++@EnableMethodSecurity
++public class SecurityConfig {
++    @Bean
++    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
++        http.authorizeHttpRequests(requests -> requests
++            .requestMatchers("/orders/**").permitAll()
++            .anyRequest().authenticated());
++        return http.build();
+     }
+ }
+ 
+
+diff --git a/shop-web/src/main/java/com/acme/shop/web/ShopApplication.java b/shop-web/src/main/java/com/acme/shop/web/ShopApplication.java
+index 1753712..a4086b8 100755
+--- a/shop-web/src/main/java/com/acme/shop/web/ShopApplication.java
++++ b/shop-web/src/main/java/com/acme/shop/web/ShopApplication.java
+@@ -1,8 +1,8 @@ org.openrewrite.config.CompositeRecipe
+ package com.acme.shop.web;
+ 
+ import org.springframework.boot.SpringApplication;
++import org.springframework.boot.autoconfigure.AutoConfiguration;
+ import org.springframework.boot.autoconfigure.SpringBootApplication;
+-import org.springframework.context.annotation.Configuration;
+ 
+ @SpringBootApplication
+ public class ShopApplication {
+@@ -11,6 +11,6 @@
+     }
+ }
+ 
+-@Configuration
++@AutoConfiguration
+ class ShopAutoConfig {
+ }
+
+diff --git a/shop-web/src/main/resources/application.properties b/shop-web/src/main/resources/application.properties
+index 9470a49..393113c 100755
+--- a/shop-web/src/main/resources/application.properties
++++ b/shop-web/src/main/resources/application.properties
+@@ -1,3 +1,3 @@ org.openrewrite.config.CompositeRecipe
+-spring.redis.host=localhost
+-server.max-http-header-size=16384
+-management.metrics.export.prometheus.enabled=true
++spring.data.redis.host=localhost
++server.max-http-request-header-size=16384
++management.prometheus.metrics.export.enabled=true
+

@@ -23,8 +23,11 @@ from mcp.types import ToolAnnotations
 
 from java_upgrade_planner_mcp import __version__
 from java_upgrade_planner_mcp.context import UpgradeContext
+from java_upgrade_planner_mcp.job_tools import register_job_tools
 from java_upgrade_planner_mcp.jobs import JobManager
 from java_upgrade_planner_mcp.plan_tools import register_plan_tools
+from java_upgrade_planner_mcp.rewrite import get_recipe_index
+from java_upgrade_planner_mcp.rewrite_tools import register_rewrite_tools
 from java_upgrade_planner_mcp.rules import render_rules_markdown
 from java_upgrade_planner_mcp.safety import _guarded, run_tool
 from java_upgrade_planner_mcp.scan_tools import register_scan_tools
@@ -49,8 +52,14 @@ mcp = FastMCP(
 
 ctx = UpgradeContext.from_env()
 ctx.job_manager = JobManager(ctx)
+try:
+    get_recipe_index(ctx)
+except Exception:
+    pass
 register_scan_tools(mcp, ctx)
 register_plan_tools(mcp, ctx)
+register_rewrite_tools(mcp, ctx)
+register_job_tools(mcp, ctx)
 
 
 @mcp.resource("upgrade://rules", mime_type="text/markdown")

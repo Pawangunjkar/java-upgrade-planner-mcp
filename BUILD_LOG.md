@@ -40,3 +40,16 @@ Real captures: none
 Decisions: DEC-011, DEC-012
 Known gaps: none
 Next: Phase 4 — `rewrite.py` (recipe jar discovery, pinned versions, dry-run job, patch/log parsing, Gradle instructions), `rewrite_tools.py`, and real OpenRewrite dry-run capture on `legacy-shop`.
+
+## Phase 4 — OpenRewrite Integration, Recipe Discovery & Real Dry-Run — 2026-12-09 14:54 UTC
+Gate: PASSED
+Done:
+- Implemented `rewrite.py` (YAML recipe indexer across pinned `~/.m2` jars + transitive `rewrite-*` jars + imperative `recipeList` sub-recipes, validated `dryRunNoFork`/`runNoFork` Maven command builder, real log & unified patch parsers with failure diagnosis, Gradle OpenRewrite instructions).
+- Implemented `rewrite_tools.py` (`upgrade_list_recipes`, `upgrade_rewrite_dry_run`, `upgrade_show_diff`) and `job_tools.py` (`upgrade_job_status`, `upgrade_cancel_job`), wired into `server.py`.
+- Pinned OpenRewrite `rewrite-maven-plugin:6.46.1`, `rewrite-migrate-java:3.42.1`, and `rewrite-spring:6.37.1` in `context.py` and verified all rule `automated_by` IDs against the real recipe index.
+- Fixed Windows `mvn.cmd` resolution in `JobManager.run_subprocess_for_job` and captured real dry-run log & patch on `legacy-shop`.
+Tests: 116/116 passed (0 skipped; `UPGRADE_IT_MAVEN=1` integration dry-run passed)
+Real captures: `tests/fixtures/real/dryrun.log`, `tests/fixtures/real/dryrun.patch`
+Decisions: DEC-013
+Known gaps: none
+Next: Phase 5 — `buildlog.py`, `surefire.py`, `verify_tools.py` (`upgrade_verify`, `upgrade_parse_build_log`, `upgrade_test_report`), refined estimates, and real verify capture on `legacy-shop`.

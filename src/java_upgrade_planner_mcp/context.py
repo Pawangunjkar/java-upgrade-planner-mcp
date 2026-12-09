@@ -86,9 +86,11 @@ def _parse_csv(raw: str, default: tuple[str, ...] = ()) -> tuple[str, ...]:
     return tuple(items)
 
 
-# Default pinned OpenRewrite versions will be finalized and verified in Phase 4.
-DEFAULT_REWRITE_PLUGIN_VERSION = ""
-DEFAULT_REWRITE_RECIPES: tuple[str, ...] = ()
+DEFAULT_REWRITE_PLUGIN_VERSION = "6.46.1"
+DEFAULT_REWRITE_RECIPES: tuple[str, ...] = (
+    "org.openrewrite.recipe:rewrite-migrate-java:3.42.1",
+    "org.openrewrite.recipe:rewrite-spring:6.37.1",
+)
 
 
 @dataclass(frozen=True)

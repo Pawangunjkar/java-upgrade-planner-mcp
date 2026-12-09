@@ -138,7 +138,7 @@ def _make_namespace_rule(spec: NamespaceSpec) -> Rule:
         ),
         explanation=f"Jakarta EE 9+ moved {spec.javax_pkg}.* to {spec.jakarta_pkg}.* ({spec.old_coords} -> {spec.new_coords}).",
         fix=f"Replace {spec.javax_pkg}.* imports/usages with {spec.jakarta_pkg}.* and update coordinates {spec.old_coords} -> {spec.new_coords}.",
-        automated_by=(),
+        automated_by=("org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta",),
         effort=(0.5, 0.1),
         reference="https://jakarta.ee/specifications/",
     )
@@ -158,7 +158,7 @@ RULES: tuple[Rule, ...] = tuple(_make_namespace_rule(s) for s in NAMESPACE_SPECS
         ),
         explanation="Jakarta EE descriptors (persistence.xml, web.xml, beans.xml, orm.xml, validation.xml) moved to https://jakarta.ee/xml/ns/* schemas.",
         fix="Update XML xmlns/schemaLocation/version to https://jakarta.ee/xml/ns/persistence (3.0/3.1), https://jakarta.ee/xml/ns/jakartaee (web.xml/beans.xml), or https://jakarta.ee/xml/ns/validation/configuration.",
-        automated_by=(),
+        automated_by=("org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta",),
         effort=(0.5, 0.5),
         reference="https://jakarta.ee/xml/ns/",
     ),

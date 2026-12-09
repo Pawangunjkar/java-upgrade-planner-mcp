@@ -360,8 +360,14 @@ def test_scan_tools_preserve_repo_hashes(tmp_path: Path):
         ))
         assert "MaxPermSize=256m" in out_flags
 
+        unbuilt = tmp_path / "unbuilt-mod"
+        (unbuilt / "src" / "main" / "java").mkdir(parents=True)
+        (unbuilt / "pom.xml").write_text(
+            "<project><modelVersion>4.0.0</modelVersion><groupId>a</groupId><artifactId>unbuilt</artifactId><version>1</version></project>",
+            encoding="utf-8",
+        )
         out_jdeps = asyncio.run(server.mcp._tool_manager.get_tool("upgrade_jdeps").fn(
-            repo_path=str(LEGACY_SHOP), module="shop-common", target_java=21
+            repo_path=str(unbuilt), module="unbuilt", target_java=21
         ))
         assert "No compiled classes" in out_jdeps
         assert "UnsafeHolder" in (REAL_DIR / "jdeps_jdk25.txt").read_text(encoding="utf-8")
