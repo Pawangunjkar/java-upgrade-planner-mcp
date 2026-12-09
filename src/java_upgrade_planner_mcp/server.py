@@ -26,6 +26,8 @@ from java_upgrade_planner_mcp.context import UpgradeContext
 from java_upgrade_planner_mcp.job_tools import register_job_tools
 from java_upgrade_planner_mcp.jobs import JobManager
 from java_upgrade_planner_mcp.plan_tools import register_plan_tools
+from java_upgrade_planner_mcp.prompts import register_prompts
+from java_upgrade_planner_mcp.report_tools import register_report_tools
 from java_upgrade_planner_mcp.rewrite import get_recipe_index
 from java_upgrade_planner_mcp.rewrite_tools import register_rewrite_tools
 from java_upgrade_planner_mcp.rules import render_rules_markdown
@@ -62,6 +64,8 @@ register_plan_tools(mcp, ctx)
 register_rewrite_tools(mcp, ctx)
 register_verify_tools(mcp, ctx)
 register_job_tools(mcp, ctx)
+register_report_tools(mcp, ctx)
+register_prompts(mcp, ctx)
 
 
 @mcp.resource("upgrade://rules", mime_type="text/markdown")

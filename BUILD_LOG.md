@@ -66,3 +66,28 @@ Real captures: `tests/fixtures/real/verify_compile.log`, `tests/fixtures/real/ve
 Decisions: DEC-014
 Known gaps: none
 Next: Phase 6 — `report_tools.py`, `prompts.py`, `README.md`, `CHANGELOG.md`, tests 16–17, `uv build` + wheel smoke install, and mandatory self-review.
+
+## Phase 6 — Report, Prompts, Docs, Packaging & Mandatory Self-Review — 2026-12-09 15:12 UTC
+Gate: PASSED
+Done:
+- Implemented `report_tools.py` (`upgrade_report` with all 8 Markdown sections and `save=True` under `UPGRADE_REPORT_DIR`) and `prompts.py` (5 MCP prompts), registered in `server.py`.
+- Completed `README.md` (Safety First box, install/client configs, 19 tools, 5 prompts, env table, real worked example on `legacy-shop`, `java-incident-triage-mcp`/`test-gap-mcp` integration, limitations) and `CHANGELOG.md`.
+- Added `tests/test_report_hygiene_phase6.py` verifying 19 tools, 5 prompts, `upgrade://rules`, `Args:` docstrings, `ToolAnnotations`, zero placeholder Next lines, table alignment, plurals, and `upgrade_report(save=True)`.
+- Built `dist/java_upgrade_planner_mcp-1.0.0-py3-none-any.whl` and `.tar.gz` via `uv build`, installed into a fresh `.venv-wheel` with Section 2 wheel pins, and passed `scripts/smoke_stdio.py` (`SMOKE OK (19 tools, 5 prompts, rules OK)`).
+
+### Self-Review Checklist (Sections 6, 8, 11, 12, and 14)
+- **Section 6 (Safety model):** ✅ Original repository untouched (verified via SHA-256 tree snapshots before/after every tool); Maven runs only in `UPGRADE_WORK_DIR/<job-id>/repo` with `.java-upgrade-planner-workcopy` marker, 50,000-file / 2 GB limits, and marked-only cleanup; path guard rejects escapes/UNC/device/NUL; `UPGRADE_ALLOW_BUILD=false` blocks Maven & `mvnw`; allowlisted executables + recipe/coord/module/`UPGRADE_MAVEN_ARGS` validators; centralized `@_guarded` redaction + 40 KB clamp; read-only hardened git.
+- **Section 8 (Rule catalogue, properties, JARs, flags, jdeps):** ✅ 85 rules (`J11-`: 14, `J17-`: 7, `J21-`: 7, `BLD-`: 6, `FLG-`: 1, `JKT-`: 32, `SB3-`: 18) with 100% positive fixture coverage + `JKT_STAY_PACKAGES`/JSR-305 negative guards; `SB3-PROPS` reads real Boot 3.4.1/3.4.13 metadata jars; `JKT-JARS` inspects class constant pools; `FLG-001` tests flags on real JDK; `jdeps --jdk-internals` runs only on existing compiled classes; `upgrade://rules` resource generated from catalogue.
+- **Section 11 (OpenRewrite):** ✅ Discovered & verified from real `~/.m2` jars (`rewrite-maven-plugin:6.46.1`, `rewrite-migrate-java:3.42.1`, `rewrite-spring:6.37.1`); every `automated_by` ID verified against index; `dryRunNoFork` runs on copy, parses real log + `rewrite.patch`, refuses partial patches on failed runs; Gradle returns plugin instructions.
+- **Section 12 (Verify & parsers):** ✅ `upgrade_verify` applies recipes on copy (`runNoFork`), diffs applied patch via `difflib`, compiles with `--release`, runs tests (`-fae`), deduplicates/groups compiler errors and maps to rules, parses surefire XML with Spring `ApplicationContext` cause chains and `java-incident-triage-mcp` hand-offs; standalone `upgrade_parse_build_log` and `upgrade_test_report` cover Maven & Gradle logs.
+- **Section 14 (Tools, sample project, prompts, output format):** ✅ 19 tools + 5 prompts + `upgrade://rules`; live stdio run of all 19 tools on `legacy-shop` caught and fixed 4 bugs before final commit:
+  1. `redact.py`: Luhn regex was masking `YYYYMMDD-HHMMSS` job IDs whose timestamp digits passed Luhn (`****0311-bd8a`) — added `^\d{8}-\d{6}$` guard.
+  2. `jars.py` & `scan_tools.py`: `jsr305` non-JEP-320 annotations and in-repo sibling modules were listed in `JKT-JARS` / missing jars (with `"dependencys"` typo) — restricted `javax.annotation` check to Jakarta Annotations classes, skipped sibling modules, and fixed pluralization.
+  3. `safety.py` & `rules/flags.py`: setting `JDK_JAVA_OPTIONS=""` caused JDK 25 to print `NOTE: Picked up JDK_JAVA_OPTIONS:` instead of the real VM flag error — changed `extra_env` `None` to pop/unset the variable cleanly and removed `...` from `-Xlog:gc*:file=<path>:time,uptime`.
+  4. `tests/test_report_hygiene_phase6.py`: verified aligned tables, plurals, and zero placeholders.
+
+Tests: 139/139 passed with `UPGRADE_IT_MAVEN=1` (137 unit + 2 Maven integration); 137/139 passed (2 integration skipped when `UPGRADE_IT_MAVEN` unset); wheel stdio smoke `SMOKE OK (19 tools, 5 prompts, rules OK)`.
+Real captures: `tests/fixtures/real/{jdk25_flags.txt,jdeps_jdk25.txt,dryrun.log,dryrun.patch,verify_compile.log,verify_test.log,surefire-reports/TEST-*.xml}` (plus doc sample `gradle_build_doc_sample.log`).
+Decisions: DEC-001 through DEC-014 recorded in `DECISIONS.md`
+Known gaps: none
+Next: Complete — ready to publish.

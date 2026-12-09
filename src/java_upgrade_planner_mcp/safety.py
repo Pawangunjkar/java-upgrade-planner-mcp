@@ -314,7 +314,7 @@ def run_tool(
     args: list[str],
     cwd: Path,
     timeout: int = 30,
-    extra_env: Optional[dict[str, str]] = None,
+    extra_env: Optional[dict[str, Optional[str]]] = None,
     *,
     allow_build: bool = False,
 ) -> tuple[int, str, str]:
@@ -342,7 +342,11 @@ def run_tool(
 
     env = os.environ.copy()
     if extra_env:
-        env.update(extra_env)
+        for k, v in extra_env.items():
+            if v is None:
+                env.pop(k, None)
+            else:
+                env[k] = v
 
     try:
         proc = subprocess.run(

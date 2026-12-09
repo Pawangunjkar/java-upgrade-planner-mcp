@@ -424,8 +424,13 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                 if target_boot.startswith("3") and proj.spring_cloud_version.startswith(("2020.", "2021.", "Hoxton", "Greenwich")):
                     lines.append("    ❌ SB3-016: Spring Cloud 2020.x/2021.x does not support Spring Boot 3.x (use 2022.0+ / 2023.0+ / 2024.0+).")
 
-            # JKT-JARS constant-pool scan of ~/.m2 jars
-            dep_coords = [(d.group_id, d.artifact_id, d.resolved_version) for d in proj.all_deps]
+            # JKT-JARS constant-pool scan of ~/.m2 jars (skipping in-repo sibling modules)
+            in_repo_mods = {(m.group_id, m.artifact_id) for m in proj.modules if m.artifact_id}
+            dep_coords = [
+                (d.group_id, d.artifact_id, d.resolved_version)
+                for d in proj.all_deps
+                if (d.group_id, d.artifact_id) not in in_repo_mods
+            ]
             jar_reps, missing_jars = inspect_project_jars(dep_coords, ctx)
             lines.extend(["", f"Dependency JAR bytecode scan (JKT-JARS, {len(jar_reps)} cached ~/.m2 jar(s) inspected)"])
             javax_jars = [jr for jr in jar_reps if jr.status in ("javax_only", "both")]
@@ -439,7 +444,10 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
             else:
                 lines.append("  ℹ️ No resolved dependency JARs found in ~/.m2 to inspect.")
             if missing_jars:
-                lines.append(f"  ℹ️ {plural(len(missing_jars), 'declared dependency')} not yet in ~/.m2 (first 5: {', '.join(missing_jars[:5])}).")
+                lines.append(
+                    f"  ℹ️ {plural(len(missing_jars), 'declared dependency', 'declared dependencies')} not yet in ~/.m2 "
+                    f"(first 5: {', '.join(missing_jars[:5])})."
+                )
 
             lines.extend([
                 "",

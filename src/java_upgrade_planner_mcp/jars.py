@@ -75,6 +75,19 @@ JSR305_CLASSES: frozenset[str] = frozenset({
 MOVED_JAKARTA_PREFIXES: tuple[str, ...] = tuple("jakarta." + p[len("javax."):] for p in MOVED_JAVAX_PREFIXES)
 
 
+_JAKARTA_ANNOTATION_CLASSES: frozenset[str] = frozenset({
+    "javax.annotation.PostConstruct",
+    "javax.annotation.PreDestroy",
+    "javax.annotation.Resource",
+    "javax.annotation.Resources",
+    "javax.annotation.Generated",
+    "javax.annotation.Priority",
+    "javax.annotation.ManagedBean",
+    "javax.annotation.sql.DataSourceDefinition",
+    "javax.annotation.sql.DataSourceDefinitions",
+})
+
+
 def match_moved_javax_prefix(class_name: str) -> Optional[str]:
     """Return the moved `javax.*` package prefix if `class_name` belongs to one, else None."""
     if class_name in JSR305_CLASSES:
@@ -82,6 +95,10 @@ def match_moved_javax_prefix(class_name: str) -> Optional[str]:
     for stay in STAY_IN_JDK_PREFIXES:
         if class_name == stay or class_name.startswith(stay + "."):
             return None
+    if class_name == "javax.annotation" or class_name.startswith("javax.annotation."):
+        if class_name in _JAKARTA_ANNOTATION_CLASSES or class_name.startswith("javax.annotation.security."):
+            return "javax.annotation"
+        return None
     # Longest match first (e.g. javax.json.bind vs javax.json, javax.xml.ws vs javax.xml)
     for pref in sorted(MOVED_JAVAX_PREFIXES, key=len, reverse=True):
         if class_name == pref or class_name.startswith(pref + "."):

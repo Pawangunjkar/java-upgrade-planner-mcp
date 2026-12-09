@@ -83,6 +83,9 @@ def _passes_luhn(digits: str) -> bool:
 
 def _mask_luhn(match: re.Match[str]) -> str:
     raw = match.group(0)
+    # Never mask YYYYMMDD-HHMMSS job ID timestamps
+    if re.fullmatch(r"\d{8}-\d{6}", raw):
+        return raw
     digits = "".join(ch for ch in raw if ch.isdigit())
     if _passes_luhn(digits):
         return f"****{digits[-4:]}"

@@ -44,10 +44,10 @@ KNOWN_FLAG_NOTES: dict[str, str] = {
     "PermSize": "PermGen removed in JDK 8; `-XX:PermSize` fails to start on JDK 25 (use `-XX:MetaspaceSize`).",
     "UseConcMarkSweepGC": "CMS GC removed in JDK 14 (JEP 363); fails to start on JDK 25 (use G1 `-XX:+UseG1GC` or ZGC).",
     "UseParNewGC": "ParNew GC removed alongside CMS; fails to start on JDK 25.",
-    "PrintGCDateStamps": "Legacy GC logging flags removed in JDK 9 (JEP 158); fails to start on JDK 25 (use `-Xlog:gc*:file=...:time,uptime`).",
+    "PrintGCDateStamps": "Legacy GC logging flags removed in JDK 9 (JEP 158); fails to start on JDK 25 (use `-Xlog:gc*:file=<path>:time,uptime`).",
     "PrintGCTimeStamps": "Legacy GC logging flags removed in JDK 9 (JEP 158); fails to start on JDK 25 (use `-Xlog:gc*:...`).",
     "PrintGCDetails": "Legacy GC logging flags removed in JDK 9 (JEP 158); use `-Xlog:gc*`.",
-    "Xloggc": "`-Xloggc` is deprecated on JDK 9+ (warning on JDK 25); use `-Xlog:gc:file=...`.",
+    "Xloggc": "`-Xloggc` is deprecated on JDK 9+ (warning on JDK 25); use `-Xlog:gc:file=<path>`.",
     "AggressiveOpts": "Removed in JDK 12; fails to start on JDK 25.",
     "UseBiasedLocking": "Biased locking deprecated in JDK 15 (JEP 374) and removed in JDK 18+; fails to start on JDK 25.",
     "illegal-access": "`--illegal-access` was removed in JDK 17 (JEP 403); ignored with warning on JDK 25 (use `--add-opens` only as stop-gap).",
@@ -144,20 +144,19 @@ def _known_note_for_flag(flag: str) -> str:
 
 def check_flag_on_jdk(flag: str, java_exe: str, checked_label: str, exact_match: bool) -> FlagCheckResult:
     """Run `<java_exe> <flag> -version` with `JAVA_TOOL_OPTIONS` unset and classify exit/output."""
-    env_override = {"JAVA_TOOL_OPTIONS": "", "JDK_JAVA_OPTIONS": ""}
-    # Split `--add-opens x=y` if two tokens
+    env_override: dict[str, Optional[str]] = {"JAVA_TOOL_OPTIONS": None, "JDK_JAVA_OPTIONS": None}
     parts = flag.split()
     code, out, err = run_tool([java_exe, *parts, "-version"], cwd=Path.cwd(), timeout=10, extra_env=env_override)
     combined = ((out or "") + "\n" + (err or "")).strip()
     note = _known_note_for_flag(flag)
-    suffix = "" if exact_match else f" (checked on {checked_label}, not on requested target)"
+    checked_on = checked_label if exact_match else f"{checked_label}, not on requested target"
 
     if code != 0:
-        first_err = next((ln.strip() for ln in combined.splitlines() if ln.strip()), f"exit code {code}")
+        first_err = next((ln.strip() for ln in combined.splitlines() if ln.strip() and not ln.startswith("NOTE:")), f"exit code {code}")
         return FlagCheckResult(
             flag=flag,
             status="fails to start",
-            checked_on=f"{checked_label}{suffix}",
+            checked_on=checked_on,
             message=first_err,
             known_replacement=note,
         )
@@ -171,7 +170,7 @@ def check_flag_on_jdk(flag: str, java_exe: str, checked_label: str, exact_match:
         return FlagCheckResult(
             flag=flag,
             status="ignored with warning",
-            checked_on=f"{checked_label}{suffix}",
+            checked_on=checked_on,
             message=warn_lines[0],
             known_replacement=note,
         )
@@ -179,7 +178,7 @@ def check_flag_on_jdk(flag: str, java_exe: str, checked_label: str, exact_match:
     return FlagCheckResult(
         flag=flag,
         status="ok",
-        checked_on=f"{checked_label}{suffix}",
+        checked_on=checked_on,
         message="",
         known_replacement=note,
     )
