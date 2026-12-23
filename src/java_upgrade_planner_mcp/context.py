@@ -106,6 +106,7 @@ class Settings:
     jdks: dict[str, Path] = field(default_factory=dict)
     rewrite_plugin_version: str = DEFAULT_REWRITE_PLUGIN_VERSION
     rewrite_recipes: tuple[str, ...] = DEFAULT_REWRITE_RECIPES
+    disable_recipes: bool = False
     build_timeout: int = 1800
     max_jobs: int = 1
     keep_workcopies: int = 5
@@ -140,6 +141,7 @@ class Settings:
             jdks=_parse_jdks(os.environ.get("UPGRADE_JDKS", "")),
             rewrite_plugin_version=plugin_ver,
             rewrite_recipes=recipes,
+            disable_recipes=_env_bool("UPGRADE_DISABLE_RECIPES", False),
             build_timeout=_env_int("UPGRADE_BUILD_TIMEOUT", 1800, minimum=1),
             max_jobs=_env_int("UPGRADE_MAX_JOBS", 1, minimum=1),
             keep_workcopies=_env_int("UPGRADE_KEEP_WORKCOPIES", 5, minimum=1),

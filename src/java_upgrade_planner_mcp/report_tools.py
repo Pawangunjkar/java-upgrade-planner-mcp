@@ -152,7 +152,7 @@ def register_report_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                 else:
                     md.append(f"- **Job:** `{dry_job.job_id}` failed — {dres.get('likely_cause', dry_job.error)}")
             else:
-                md.append("- No OpenRewrite dry-run job recorded yet.")
+                md.append("- OpenRewrite recipes are switched off." if ctx.settings.disable_recipes else "- No OpenRewrite dry-run job recorded yet.")
 
             md.extend(["", "## Verify Results", ""])
             if verify_job and verify_job.result:
@@ -182,7 +182,7 @@ def register_report_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
             for rid, flist in sorted(by_rule.items()):
                 r_obj = get_rule(rid)
                 title_r = r_obj.title if r_obj else flist[0].title
-                auto = ", ".join(r_obj.automated_by) if (r_obj and r_obj.automated_by) else "manual"
+                auto = ", ".join(r_obj.automated_by) if (r_obj and r_obj.automated_by and not ctx.settings.disable_recipes) else "manual"
                 md.append(f"- **`{rid}`** ({flist[0].severity}, {plural(len(flist), 'hit')}): {title_r} — *{auto}*")
 
             md.extend(["", "## Open Questions", ""])

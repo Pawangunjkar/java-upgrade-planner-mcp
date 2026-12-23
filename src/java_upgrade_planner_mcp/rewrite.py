@@ -202,8 +202,17 @@ def build_recipe_index(settings: "Settings") -> RecipeIndex:
 
 def get_recipe_index(ctx: "UpgradeContext", refresh: bool = False) -> RecipeIndex:
     if ctx.recipe_index is None or refresh:
-        ctx.recipe_index = build_recipe_index(ctx.settings)
+        ctx.recipe_index = RecipeIndex(missing_coords=[]) if ctx.settings.disable_recipes else build_recipe_index(ctx.settings)
     return ctx.recipe_index
+
+
+def require_recipes_enabled(ctx: "UpgradeContext") -> None:
+    """Refuse recipe runs when `UPGRADE_DISABLE_RECIPES=true`."""
+    if ctx.settings.disable_recipes:
+        raise SafetyError(
+            "❌ OpenRewrite recipes are off (UPGRADE_DISABLE_RECIPES=true). rewrite-spring and rewrite-migrate-java use the "
+            "Moderne Source Available License, which does not allow running them as a paid service for other companies."
+        )
 
 
 def parse_recipe_list(recipes_csv: str) -> list[str]:

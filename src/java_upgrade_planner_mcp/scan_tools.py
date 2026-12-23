@@ -333,7 +333,7 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
             repo_root = resolve_allowed(repo_path, ctx.settings.allowed_roots)
             rep = check_spring_properties(repo_root, target_boot, ctx)
             lines = [
-                f"🧭 Spring Boot property check (SB3-PROPS) — target Boot {rep.target_boot_version}",
+                f"🧭 Spring Boot property check ({'SB4' if target_boot.startswith('4') else 'SB3'}-PROPS) — target Boot {rep.target_boot_version}",
                 f"ℹ️ Scanned {plural(rep.files_scanned, 'config file')} against {len(rep.jars_used)} metadata jar(s): {', '.join(rep.jars_used) or 'none'}",
             ]
             if rep.missing_jars:
@@ -382,7 +382,7 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
             t_java = _validate_target_java(target_java)
             proj = inspect_project(repo_path, ctx)
             lines = [
-                f"📦 Dependency & container check — {proj.name} → {_format_target_header(t_java, target_boot, target_boot.startswith('3'))}",
+                f"📦 Dependency & container check — {proj.name} → {_format_target_header(t_java, target_boot, target_boot.startswith(('3', '4')))}",
                 "",
                 "Library minimum versions (BLD-002)",
             ]
@@ -418,8 +418,8 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
 
             lines.extend(["", "Servlet container & Spring Cloud"])
             lines.append(f"  • Container: {proj.container_info} ({proj.container_evidence or 'n/a'})")
-            if target_boot.startswith("3") and ("(javax)" in proj.container_info or "WAR" in proj.container_info):
-                lines.append("    ❌ JKT-CONTAINER: Jakarta EE / Boot 3 requires Tomcat 10.1+ or Jetty 11+/12+.")
+            if target_boot.startswith(("3", "4")) and ("(javax)" in proj.container_info or "WAR" in proj.container_info):
+                lines.append("    ❌ JKT-CONTAINER: Jakarta EE / Boot 3 requires Tomcat 10.1+ or Jetty 11+/12+ (Boot 4: Tomcat 11 or Jetty 12.1).")
             if proj.spring_cloud_version:
                 lines.append(f"  • Spring Cloud: {proj.spring_cloud_version} ({proj.spring_cloud_evidence})")
                 if target_boot.startswith("3") and proj.spring_cloud_version.startswith(("2020.", "2021.", "Hoxton", "Greenwich")):

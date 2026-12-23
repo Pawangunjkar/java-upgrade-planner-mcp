@@ -20,6 +20,7 @@ from java_upgrade_planner_mcp.rewrite import (
     build_maven_rewrite_command,
     format_gradle_rewrite_instructions,
     get_recipe_index,
+    require_recipes_enabled,
     parse_recipe_list,
 )
 from java_upgrade_planner_mcp.safety import SafetyError, _clamp, _guarded, resolve_allowed
@@ -200,6 +201,7 @@ def register_rewrite_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
         """
         def _work() -> str:
             repo_root = resolve_allowed(repo_path, ctx.settings.allowed_roots)
+            require_recipes_enabled(ctx)
             recipe_list = parse_recipe_list(recipes)
             proj = inspect_project(repo_root, ctx)
 

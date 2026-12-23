@@ -1,5 +1,5 @@
 """
-Spring Boot 2 -> 3 migration rules (SB3-001 through SB3-017 + SB3-PROPS metadata entry).
+Spring Boot 2 -> 3 migration rules (SB3-001 through SB3-019 + SB3-PROPS metadata entry).
 
 Author: Pawan Gunjkar (pawangunjkar@gmail.com)
 """
@@ -102,8 +102,8 @@ RULES: tuple[Rule, ...] = (
         targets=frozenset({"boot3"}),
         severity="behaviour",
         matchers=(CustomMatcher(kind="boot3_trailing_slash"),),
-        explanation="Spring Framework 6 / Boot 3 changed trailing-slash matching to false by default; `/orders/` no longer matches `/orders`.",
-        fix="Declare explicit routes (e.g. `{\"/orders\", \"/orders/\"}`) or normalize callers; temporary `setUseTrailingSlashMatch(true)` is deprecated.",
+        explanation="Spring Framework 6 / Boot 3 changed trailing-slash matching to false by default; `/orders/` no longer matches `/orders` and returns 404. Tests rarely call the slash form.",
+        fix="Check access logs for URLs that end in `/`. If clients use them, register `UrlHandlerFilter` (Spring Framework 6.2+) before the security filter, or declare both routes.",
         automated_by=(),
         effort=(1.0, 0.5),
         reference="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide#spring-mvc-and-webflux-url-matching-changes",
@@ -320,6 +320,30 @@ RULES: tuple[Rule, ...] = (
         automated_by=(),
         effort=(0.5, 0.2),
         reference="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide#logging-date-format",
+    ),
+    Rule(
+        id="SB3-018",
+        title="Security rules now also cover the internal error page",
+        targets=frozenset({"boot3"}),
+        severity="behaviour",
+        matchers=(CustomMatcher(kind="security_error_dispatch"),),
+        explanation="Spring Security 6 authorizes every dispatch, including the internal forward to `/error`. With a restricted `anyRequest()`, 403, 404 and 500 replies can become 401 or a login redirect. MockMvc tests do not perform that forward, so they still pass.",
+        fix="Add `.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()` as the first rule. Test 401, 403 and 404 replies over real HTTP.",
+        automated_by=(),
+        effort=(1.0, 0.0),
+        reference="https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html",
+    ),
+    Rule(
+        id="SB3-019",
+        title="Global JSON root unwrapping breaks the GraphQL endpoint",
+        targets=frozenset({"boot3", "boot4"}),
+        severity="behaviour",
+        matchers=(CustomMatcher(kind="graphql_unwrap_root"),),
+        explanation="Current Netflix DGS versions run on Spring for GraphQL, which reads requests with the application's own JSON settings. `UNWRAP_ROOT_VALUE` then rejects every GraphQL request with 400, because it has no root element.",
+        fix="Declare a `GraphQlHttpHandler` bean with its own JSON message converter, and test the endpoint over real HTTP.",
+        automated_by=(),
+        effort=(1.5, 0.0),
+        reference="https://docs.spring.io/spring-graphql/reference/transports.html",
     ),
     Rule(
         id="SB3-PROPS",

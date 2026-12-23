@@ -26,8 +26,9 @@ except ImportError:  # Python 3.10 fallback
 
 _PROP_RE = re.compile(r"\$\{([^}]+)\}")
 _GRADLE_COORD_RE = re.compile(
-    r"""(?P<conf>[A-Za-z0-9_]+)\s*\(?\s*(?:platform\s*\(\s*)?['"](?P<g>[A-Za-z0-9_.-]+):(?P<a>[A-Za-z0-9_.-]+):(?P<v>[A-Za-z0-9_.${}-]+)(?::(?P<cls>[A-Za-z0-9_.-]+))?['"]"""
+    r"""(?P<conf>[A-Za-z0-9_]+)\s*\(?\s*(?:platform\s*\(\s*)?['"](?P<g>[A-Za-z0-9_.-]+):(?P<a>[A-Za-z0-9_.-]+)(?::(?P<v>[A-Za-z0-9_.${}-]+)(?::(?P<cls>[A-Za-z0-9_.-]+))?)?['"]"""
 )
+_GRADLE_DEP_CONF_RE = re.compile(r"(?i)(?:implementation|api|only|processor|compile|runtime|classpath)$")
 _GRADLE_GENERIC_COORD_RE = re.compile(
     r"""['"]([A-Za-z0-9_.-]+):([A-Za-z0-9_.-]+):([A-Za-z0-9_.${}-]+)['"]"""
 )
@@ -698,9 +699,12 @@ def read_static_gradle(repo_root: Path, ctx: "UpgradeContext") -> GradleBuildInf
 
             matched_coord = False
             for cm in _GRADLE_COORD_RE.finditer(line):
-                matched_coord = True
                 conf = cm.group("conf")
-                g, a, v = cm.group("g"), cm.group("a"), cm.group("v")
+                g, a, v = cm.group("g"), cm.group("a"), cm.group("v") or ""
+                # Without a version (BOM-managed) only a real dependency configuration counts.
+                if not v and not _GRADLE_DEP_CONF_RE.search(conf):
+                    continue
+                matched_coord = True
                 cls = cm.group("cls") or ""
                 scope = "test" if "test" in conf.lower() else "compile"
                 deps.append(

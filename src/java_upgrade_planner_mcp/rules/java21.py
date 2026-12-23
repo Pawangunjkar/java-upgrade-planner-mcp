@@ -122,7 +122,7 @@ RULES: tuple[Rule, ...] = (
                 re.compile(
                     r"\bnew\s+(?:java\.net\.)?URL\s*\("
                     r"|\bnew\s+(?:java\.util\.)?Locale\s*\("
-                    r"|\.getId\s*\(\s*\)"
+                    r"|\bcurrentThread\s*\(\s*\)\s*\.getId\s*\(\s*\)|\b\w*[tT]hread\.getId\s*\(\s*\)"
                 )
             ),
         ),

@@ -24,6 +24,7 @@ from java_upgrade_planner_mcp.project import inspect_project
 from java_upgrade_planner_mcp.rewrite import (
     build_maven_rewrite_command,
     get_recipe_index,
+    require_recipes_enabled,
     parse_recipe_list,
     parse_unified_patch,
 )
@@ -288,6 +289,7 @@ def register_verify_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
         def _work() -> str:
             t_java = _validate_target_java(target_java)
             repo_root = resolve_allowed(repo_path, ctx.settings.allowed_roots)
+            require_recipes_enabled(ctx)
             recipe_list = parse_recipe_list(recipes)
             mod_clean = validate_module_name(module)
             proj = inspect_project(repo_root, ctx)

@@ -170,7 +170,32 @@ DEDICATED_RULE_FIXTURES: dict[str, tuple[int, str, str, str, str]] = {
     "SB3-015": (21, "3.4", "true", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><groupId>a</groupId><artifactId>b</artifactId><version>1</version><dependencies><dependency><groupId>org.thymeleaf.extras</groupId><artifactId>thymeleaf-extras-springsecurity5</artifactId><version>3.0.4.RELEASE</version></dependency></dependencies></project>\n"),
     "SB3-016": (21, "3.4", "true", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><groupId>a</groupId><artifactId>b</artifactId><version>1</version><dependencyManagement><dependencies><dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId><version>2021.0.8</version><type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement></project>\n"),
     "SB3-017": (21, "3.4", "true", "src/main/resources/application.properties", "logging.pattern.dateformat=yyyy-MM-dd HH:mm:ss.SSS\n"),
+    "SB3-018": (21, "3.4", "true", "src/main/java/A.java", "import org.springframework.security.config.annotation.web.builders.HttpSecurity;\nclass A { void f(HttpSecurity http) { http.authorizeRequests()\n.anyRequest()\n.authenticated(); } }\n"),
+    "SB3-019": (21, "3.4", "true", "dgs-app", ""),
     "SB3-PROPS": (21, "3.4", "true", "legacy-shop", ""),
+    "SB4-001": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.4.1</version></parent><artifactId>app</artifactId><dependencies></dependencies></project>\n"),
+    "SB4-MOVED": (21, "4.2", "auto", "src/main/java/A.java", "import org.springframework.boot.autoconfigure.domain.EntityScan;\nclass A {}\n"),
+    "SB4-GONE": (21, "4.2", "auto", "src/main/java/A.java", "import org.springframework.security.web.util.matcher.AntPathRequestMatcher;\nclass A {}\n"),
+    "SB4-PROPS": (21, "4.2", "auto", "src/main/resources/application.properties", "spring.data.mongodb.uri=mongodb://db/app\n"),
+    "SB4-BOM": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>org.springframework.retry</groupId><artifactId>spring-retry</artifactId></dependency></dependencies></project>\n"),
+    "SB4-002": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency></dependencies></project>\n"),
+    "SB4-003": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>\n"),
+    "SB4-004": (21, "4.2", "auto", "src/test/java/ATest.java", "import org.springframework.boot.test.mock.mockito.MockBean;\nclass ATest {}\n"),
+    "SB4-005": (21, "4.2", "auto", "src/test/java/ATest.java", "import org.springframework.boot.test.web.client.TestRestTemplate;\n@SpringBootTest\nclass ATest { TestRestTemplate rest; }\n"),
+    "SB4-006": (21, "4.2", "auto", "src/main/java/A.java", "import com.fasterxml.jackson.databind.ObjectMapper;\nclass A {}\n"),
+    "SB4-007": (21, "4.2", "auto", "src/main/resources/application.properties", "spring.jackson.read.allow-single-quotes=true\n"),
+    "SB4-008": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-batch</artifactId></dependency></dependencies></project>\n"),
+    "SB4-009": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>org.hibernate.orm</groupId><artifactId>hibernate-jpamodelgen</artifactId></dependency></dependencies></project>\n"),
+    "SB4-010": (21, "4.2", "auto", "src/main/java/A.java", "import org.springframework.security.config.annotation.web.builders.HttpSecurity;\nclass A { void f(HttpSecurity http) { http.csrf().disable().and(); } }\n"),
+    "SB4-011": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId></dependency></dependencies></project>\n"),
+    "SB4-012": (21, "4.2", "auto", "src/main/java/A.java", "class A { void f(PathMatchConfigurer c) { c.setUseTrailingSlashMatch(true); } }\n"),
+    "SB4-013": (21, "4.2", "auto", "src/main/java/A.java", "import javax.annotation.PostConstruct;\nclass A {}\n"),
+    "SB4-014": (21, "4.2", "auto", "src/test/java/ATest.java", "import org.junit.Test;\nclass ATest {}\n"),
+    "SB4-015": (21, "4.2", "auto", "src/main/java/A.java", "class A { void f() { PropertyMapper.get().alwaysApplyingWhenNonNull(); } }\n"),
+    "SB4-016": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId><configuration>\n<executable>true</executable>\n</configuration></plugin></plugins></build><dependencies></dependencies></project>\n"),
+    "SB4-017": (21, "4.2", "auto", "src/main/resources/META-INF/spring.factories", "org.springframework.boot.env.EnvironmentPostProcessor=com.acme.Env\n"),
+    "SB4-018": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencyManagement><dependencies><dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId><version>2025.0.0</version><type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement><dependencies></dependencies></project>\n"),
+    "SB4-019": (21, "4.2", "auto", "pom.xml", "<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>org.mybatis.spring.boot</groupId><artifactId>mybatis-spring-boot-starter</artifactId><version>3.0.4</version></dependency></dependencies></project>\n"),
 }
 
 
@@ -206,6 +231,11 @@ def test_rule_positive_occurrence(tmp_path: Path, rule_id: str):
 
     if rel_file == "legacy-shop":
         res = scan_project(LEGACY_SHOP, ctx, target_java=t_java, target_boot=t_boot, target_jakarta=t_jak)
+    elif rel_file == "dgs-app":
+        (tmp_path / "dgs/src/main/resources").mkdir(parents=True)
+        (tmp_path / "dgs/build.gradle").write_text("dependencies {\n    implementation 'com.netflix.graphql.dgs:graphql-dgs-spring-boot-starter:4.9.21'\n}\n", encoding="utf-8")
+        (tmp_path / "dgs/src/main/resources/application.properties").write_text("spring.jackson.deserialization.UNWRAP_ROOT_VALUE=true\n", encoding="utf-8")
+        res = scan_project(tmp_path / "dgs", ctx, target_java=t_java, target_boot=t_boot, target_jakarta=t_jak)
     else:
         proj_dir = tmp_path / f"fx_{rule_id}"
         (proj_dir / "src" / "main" / "java").mkdir(parents=True, exist_ok=True)

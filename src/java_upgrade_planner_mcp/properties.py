@@ -97,7 +97,15 @@ def load_boot_deprecation_metadata(
     target_boot: str,
     m2_repo: Path,
 ) -> tuple[str, dict[str, DeprecatedPropertyMeta], list[str], list[str]]:
-    """Load `spring-configuration-metadata.json` + `additional-*` from cached Boot jars."""
+    """Load `spring-configuration-metadata.json` + `additional-*` from cached Boot jars (Boot 4: the bundled map)."""
+    if (target_boot or "").strip().startswith("4"):
+        from java_upgrade_planner_mcp.rules.boot4 import load_boot4_map
+
+        bmap = load_boot4_map(target_boot)
+        src = f"boot4_map.json ({bmap.version})"
+        return bmap.version, {
+            canonicalize_spring_key(k): DeprecatedPropertyMeta(k, "error", repl, "", src) for k, repl in bmap.properties.items()
+        }, [src], []
     resolved_ver = resolve_cached_boot_version(target_boot, m2_repo) or target_boot.strip() or "3.4.1"
     meta_map: dict[str, DeprecatedPropertyMeta] = {}
     jars_used: list[str] = []

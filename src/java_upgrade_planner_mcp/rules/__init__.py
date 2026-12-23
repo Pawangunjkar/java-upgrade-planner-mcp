@@ -99,7 +99,7 @@ class CustomMatcher:
 class Rule:
     id: str
     title: str
-    targets: frozenset[str]  # {"java11", "java17", "java21", "boot3", "jakarta"}
+    targets: frozenset[str]  # {"java11", "java17", "java21", "boot3", "boot4", "jakarta"}
     severity: str  # "blocker" | "behaviour" | "deprecation"
     matchers: tuple[Any, ...]
     explanation: str
@@ -128,6 +128,7 @@ def compute_active_targets(
     target_java: int,
     target_boot: str = "",
     target_jakarta: str = "auto",
+    current_boot: str = "",
 ) -> frozenset[str]:
     """Determine active rule targets for the requested migration."""
     targets: set[str] = set()
@@ -149,7 +150,11 @@ def compute_active_targets(
     elif target_java == 21:
         targets.update({"java21"})
 
-    if target_boot and target_boot.strip().startswith("3"):
+    tgt_boot = (target_boot or "").strip()
+    if tgt_boot.startswith("4"):
+        targets.add("boot4")
+    # A Boot 3 application already did the Boot 3 and Jakarta work; anything older still has both ahead.
+    if tgt_boot.startswith("3") or (tgt_boot.startswith("4") and not current_boot.startswith(("3.", "4."))):
         targets.add("boot3")
         if target_jakarta != "false":
             targets.add("jakarta")
@@ -160,10 +165,10 @@ def compute_active_targets(
 
 
 def _load_all_rules() -> tuple[Rule, ...]:
-    from java_upgrade_planner_mcp.rules import build, flags, jakarta, java11, java17, java21
+    from java_upgrade_planner_mcp.rules import boot4, build, flags, jakarta, java11, java17, java21
 
     rules: list[Rule] = []
-    for mod in (java11, java17, java21, build, jakarta, flags):
+    for mod in (java11, java17, java21, build, jakarta, flags, boot4):
         rules.extend(mod.RULES)
 
     # Boot 3 rules are added in Phase 3 (boot3.py); load gracefully if present
@@ -222,7 +227,7 @@ def suggest_rule_ids(query: str, limit: int = 5) -> list[str]:
 def render_rules_markdown() -> str:
     """Render the full rule catalogue grouped by target and severity for `upgrade://rules`."""
     rules = get_rules()
-    target_order = ("java11", "java17", "java21", "boot3", "jakarta")
+    target_order = ("java11", "java17", "java21", "boot3", "boot4", "jakarta")
     sev_order = {"blocker": 0, "behaviour": 1, "deprecation": 2}
     lines = [
         "# Java Upgrade Planner Rule Catalogue",

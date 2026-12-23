@@ -1,6 +1,6 @@
 # 🧭 Java Upgrade Planner MCP Server (`java-upgrade-planner-mcp`)
 
-> A Python **Model Context Protocol (MCP)** server that plans and verifies **Java 8/11 → 17/21**, **Spring Boot 2 → 3**, and **`javax.*` → `jakarta.*`** platform upgrades on the developer's machine — producing per-module findings, calibrated effort estimates, dependency-ordered migration steps, OpenRewrite dry-run diffs, and post-automation compile/test verification on a copy of the repository.
+> A Python **Model Context Protocol (MCP)** server that plans and verifies **Java 8/11 → 17/21**, **Spring Boot 2 → 3 → 4**, and **`javax.*` → `jakarta.*`** platform upgrades on the developer's machine — producing per-module findings, calibrated effort estimates, dependency-ordered migration steps, OpenRewrite dry-run diffs, and post-automation compile/test verification on a copy of the repository.
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![MCP Protocol](https://img.shields.io/badge/protocol-MCP-green.svg)](https://modelcontextprotocol.io/)
@@ -129,6 +129,7 @@ claude mcp add java-upgrade -e UPGRADE_ALLOWED_ROOTS=C:/src/my-java-repos -e UPG
 | `UPGRADE_JDKS` | Empty | Map of target JDKs, e.g. `17=C:\jdks\jdk-17;21=C:\jdks\jdk-21` |
 | `UPGRADE_REWRITE_PLUGIN_VERSION` | `6.46.1` | Pinned `org.openrewrite.maven:rewrite-maven-plugin` version |
 | `UPGRADE_REWRITE_RECIPES` | `org.openrewrite.recipe:rewrite-migrate-java:3.42.1,org.openrewrite.recipe:rewrite-spring:6.37.1` | Comma-separated recipe coordinates |
+| `UPGRADE_DISABLE_RECIPES` | `false` | Set `true` to switch off all OpenRewrite recipes. Needed for paid work on other companies' code: `rewrite-spring` and `rewrite-migrate-java` use the [Moderne Source Available License](https://docs.openrewrite.org/licensing/openrewrite-licensing) |
 | `UPGRADE_BUILD_TIMEOUT` | `1800` | Seconds per Maven job |
 | `UPGRADE_MAX_JOBS` | `1` | Concurrent Maven jobs |
 | `UPGRADE_KEEP_WORKCOPIES` | `5` | Maximum marked work copies retained in `UPGRADE_WORK_DIR` |
@@ -222,7 +223,7 @@ The tests that run real Maven/OpenRewrite jobs on `tests/fixtures/legacy-shop` a
 
 - **Gradle static only:** Reads `settings.gradle(.kts)`, `build.gradle(.kts)`, `gradle/libs.versions.toml`, and `gradle-wrapper.properties` statically; never executes Gradle, convention plugins, or `buildSrc`.
 - **JDK availability:** Flag checks and `upgrade_verify` use `UPGRADE_JDKS` when configured; otherwise they run on the JDK of the `java` on `PATH` using `--release` and label which JDK ran.
-- **Scope:** Targets Java `17` and `21`, Spring Boot `3.x`, and Jakarta EE `9`/`10`. Spring Boot `4.x` and Jakarta EE `11` are out of scope for `1.0`.
+- **Scope:** Targets Java `17` and `21`, Spring Boot `3.x` and `4.x`, and Jakarta EE. For Boot 4, method-level changes (for example `HttpHeaders`, or Jackson 3 output defaults) are not detected, and no OpenRewrite recipe is suggested.
 - **Estimates are estimates:** Effort points are a transparent planning heuristic derived from static findings (or verify errors), not a contractual quote.
 
 ---

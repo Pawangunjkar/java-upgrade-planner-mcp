@@ -14,9 +14,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
+from java_upgrade_planner_mcp.behaviour_scan import add_behaviour_findings
+from java_upgrade_planner_mcp.boot4_scan import add_boot4_findings
 from java_upgrade_planner_mcp.project import ModuleInfo, ProjectModel, inspect_project
 from java_upgrade_planner_mcp.properties import (
     PropertyCheckReport,
+    canonicalize_spring_key,
     check_spring_properties,
     parse_properties_with_lines,
     parse_spring_yaml_with_lines,
@@ -276,11 +279,10 @@ def scan_project(
 ) -> ScanResult:
     """Scan a repository against active upgrade rules and return deduplicated `ScanResult`."""
     project = inspect_project(repo_path, ctx)
-    jakarta_flag = (
-        True if (target_boot.strip().startswith("3") and str(target_jakarta).lower() != "false")
-        else str(target_jakarta).lower() in ("true", "1", "yes")
+    active_targets = compute_active_targets(
+        project.java_version, target_java, target_boot, target_jakarta, project.boot_version or ""
     )
-    active_targets = compute_active_targets(project.java_version, target_java, target_boot, target_jakarta)
+    jakarta_flag = "jakarta" in active_targets
     rules = [r for r in get_rules() if r.targets & active_targets]
 
     findings: list[Finding] = []
@@ -457,7 +459,8 @@ def scan_project(
                 kv_list = parse_properties_with_lines(raw) if suf == ".properties" else parse_spring_yaml_with_lines(raw)
                 for pkey, pval, pln in kv_list:
                     for r, pm in prop_rules:
-                        matched = any(pkey.startswith(pref) for pref in pm.prefixes) or pkey in pm.exact_keys
+                        canon = canonicalize_spring_key(pkey)
+                        matched = any(k.startswith(pref) for pref in pm.prefixes for k in (pkey, canon)) or pkey in pm.exact_keys or canon in pm.exact_keys
                         if matched and (pm.value_pattern is None or pm.value_pattern.search(pval)):
                             _add(Finding(r.id, r.title, r.severity, mod_name, rel, pln, f"{pkey}={pval}", scope="resource", automated_by=r.automated_by))
 
@@ -528,9 +531,10 @@ def scan_project(
     # 4. Custom project-level / build-level rules
     _run_custom_build_rules(project, custom_kinds, target_java, target_boot, found_flags, _add)
 
-    # 5. SB3-PROPS if Boot 3 is targeted
+    # 5. Removed configuration properties (the Boot 4 map also covers keys removed in 3.x)
     prop_report: Optional[PropertyCheckReport] = None
-    if "boot3" in active_targets and target_boot:
+    props_rule = "SB4-PROPS" if "boot4" in active_targets else "SB3-PROPS"
+    if active_targets & {"boot3", "boot4"} and target_boot:
         prop_report = check_spring_properties(project.repo_root, target_boot, ctx)
         for pm in prop_report.matches:
             if pm.level == "error":
@@ -538,9 +542,9 @@ def scan_project(
                 repl = f" -> {pm.replacement}" if pm.replacement else " (removed)"
                 _add(
                     Finding(
-                        "SB3-PROPS",
-                        "Removed Spring Boot 2 properties",
-                        "blocker",
+                        props_rule,
+                        "Removed or renamed Spring Boot properties",
+                        "behaviour" if props_rule == "SB4-PROPS" else "blocker",
                         mod_name,
                         pm.file_rel,
                         pm.line,
@@ -548,6 +552,11 @@ def scan_project(
                         scope="resource",
                     )
                 )
+
+    if active_targets & {"boot3", "boot4"}:
+        add_behaviour_findings(project, active_targets, source_texts, all_files, lambda p: _module_for_path(p, project)[0], _add)
+    if "boot4" in active_targets:
+        add_boot4_findings(project, target_boot, source_texts, findings, _add)
 
     # 6. Check modules with unreadable / empty sources (lesson 0.1.3)
     not_enough: list[str] = []
@@ -575,6 +584,8 @@ def _run_custom_build_rules(
     found_flags: list,
     add_fn,
 ) -> None:
+    build_file = project.modules[0].build_file_rel if project.build_tool == "gradle" and project.modules else "pom.xml"
+
     # J11-009: Default GC changed to G1
     if "default_gc_change" in custom_kinds:
         r = custom_kinds["default_gc_change"]
@@ -583,7 +594,7 @@ def _run_custom_build_rules(
             for ff in found_flags
         )
         if not has_gc_flag:
-            add_fn(Finding(r.id, r.title, r.severity, "(build)", "pom.xml", 1, "No explicit -XX:+Use*GC flag configured", scope="build"))
+            add_fn(Finding(r.id, r.title, r.severity, "(build)", build_file, 1, "No explicit -XX:+Use*GC flag configured", scope="build"))
 
     # J21-006: Mockito / ByteBuddy dynamic agent warning
     if "mockito_dynamic_agent" in custom_kinds:
@@ -602,7 +613,7 @@ def _run_custom_build_rules(
                         r.title,
                         r.severity,
                         "(build)",
-                        "pom.xml",
+                        build_file,
                         1,
                         "Mockito present without -javaagent or -XX:+EnableDynamicAgentLoading in surefire argLine",
                         scope="build",
@@ -703,10 +714,10 @@ def _run_custom_build_rules(
     # BLD-006: Wrapper versions
     if "wrapper_version" in custom_kinds:
         r = custom_kinds["wrapper_version"]
-        if project.maven_wrapper_version and target_boot.startswith("3") and version_lt(project.maven_wrapper_version, "3.6.3"):
+        if project.maven_wrapper_version and target_boot.startswith(("3", "4")) and version_lt(project.maven_wrapper_version, "3.6.3"):
             add_fn(Finding(r.id, r.title, r.severity, "(build)", ".mvn/wrapper/maven-wrapper.properties", 1, f"Maven wrapper {project.maven_wrapper_version} < 3.6.3", scope="build"))
         if project.gradle_wrapper_version:
-            min_gr = "8.5" if target_java >= 21 else ("7.5" if target_boot.startswith("3") else "7.3")
+            min_gr = "8.14" if target_boot.startswith("4") else "8.5" if target_java >= 21 else ("7.5" if target_boot.startswith("3") else "7.3")
             if version_lt(project.gradle_wrapper_version, min_gr):
                 add_fn(Finding(r.id, r.title, r.severity, "(build)", "gradle/wrapper/gradle-wrapper.properties", 1, f"Gradle wrapper {project.gradle_wrapper_version} < {min_gr}", scope="build"))
 

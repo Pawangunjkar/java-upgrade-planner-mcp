@@ -66,6 +66,8 @@ def _filter_verified_recipes(
     missing_out: list[str],
 ) -> tuple[str, ...]:
     """Only return recipe IDs verified in `ctx.recipe_index` (Section 11.1)."""
+    if ctx.settings.disable_recipes:
+        return ()
     if ctx.recipe_index is None:
         for c in candidates:
             if c not in missing_out:
@@ -158,6 +160,9 @@ def build_upgrade_plan(
     steps: list[PlanStep] = []
     step_no = 1
     has_boot = bool(proj.boot_version) or bool(scan.target_boot)
+    to_boot4 = "boot4" in scan.active_targets
+    # An application on 2.x reaches Boot 4 through 3.5.
+    boot3_target = ("3.5" if to_boot4 else scan.target_boot) if "boot3" in scan.active_targets else ""
 
     # Step 1: Baseline
     base_rules = _collect_rules("BLD-002", "BLD-006")
@@ -213,7 +218,7 @@ def build_upgrade_plan(
         steps.append(
             PlanStep(
                 number=step_no,
-                title="Upgrade to Java 17" + (" on Spring Boot 2.7" if has_boot else ""),
+                title="Upgrade to Java 17" + (" on Spring Boot 2.7" if has_boot and not proj.boot_version.startswith(("3.", "4.")) else ""),
                 goal="Update compiler release/CI/Docker to JDK 17, fix removed JDK 11/17 APIs, and remove obsolete JVM flags.",
                 modules=_mods_for_rules(j17_rules) if j17_rules else tuple(["(build)"] + mod_order),
                 recipes=j17_recipes,
@@ -224,9 +229,9 @@ def build_upgrade_plan(
         step_no += 1
 
     # Step 4: Spring Boot 3.x + Jakarta (or Jakarta standalone if no Boot and target_jakarta)
-    if has_boot and scan.target_boot.startswith("3"):
+    if has_boot and boot3_target:
         b3_rules = _collect_rules("JKT-", "SB3-", "BLD-003")
-        boot_cand = _boot_recipe_candidate(scan.target_boot, ctx)
+        boot_cand = _boot_recipe_candidate(boot3_target, ctx)
         b3_recipes = _filter_verified_recipes(
             boot_cand + ["org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta"],
             ctx,
@@ -235,7 +240,7 @@ def build_upgrade_plan(
         steps.append(
             PlanStep(
                 number=step_no,
-                title=f"Upgrade to Spring Boot {scan.target_boot} + Jakarta EE",
+                title=f"Upgrade to Spring Boot {boot3_target} + Jakarta EE",
                 goal="Move Boot/Cloud/Hibernate/Security/Batch to 3.x alongside javax.* -> jakarta.* and verify third-party JARs.",
                 modules=_mods_for_rules(b3_rules) if b3_rules else tuple(mod_order),
                 recipes=b3_recipes,
@@ -265,7 +270,7 @@ def build_upgrade_plan(
         j21_rules = _collect_rules("J21-")
         j21_recipes = _filter_verified_recipes(["org.openrewrite.java.migrate.UpgradeToJava21"], ctx, unavailable)
         j21_notes: list[str] = []
-        if scan.target_boot.startswith("3"):
+        if boot3_target or to_boot4:
             j21_notes.append("Spring Boot 3.2+ officially supports Java 21 (https://docs.spring.io/spring-boot/system-requirements.html).")
         steps.append(
             PlanStep(
@@ -281,7 +286,24 @@ def build_upgrade_plan(
         )
         step_no += 1
 
-    # Step 6: Clean-up
+    # Step 6: Spring Boot 4.x, always from a green 3.5.x build
+    if to_boot4:
+        b4_rules = _collect_rules("SB4-")
+        steps.append(
+            PlanStep(
+                number=step_no,
+                title=f"Upgrade to Spring Boot {scan.target_boot}",
+                goal="From the latest 3.5.x with no deprecation warnings: switch starters, move imports, rename properties, then migrate Jackson, Security and tests.",
+                modules=_mods_for_rules(b4_rules) if b4_rules else tuple(mod_order),
+                recipes=(),
+                manual_rules=b4_rules,
+                verify_check="Full test suite green on Boot 4; database migrations ran; JSON responses and access rules match the old version.",
+                notes=("No OpenRewrite recipe is suggested for this step.",) if not ctx.settings.disable_recipes else (),
+            )
+        )
+        step_no += 1
+
+    # Step 7: Clean-up
     steps.append(
         PlanStep(
             number=step_no,
