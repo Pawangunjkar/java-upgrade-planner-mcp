@@ -124,6 +124,10 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
             for note in proj.notes:
                 lines.append(f"  ℹ️ {note}")
 
+            if scan.unchecked:
+                lines.extend(["", "⚠️ Not checked"])
+                lines.extend(f"  • {u}" for u in scan.unchecked)
+
             # Findings by module table
             mod_order = ["(build)"] + [m.name for m in proj.modules]
             by_mod: dict[str, dict[str, int]] = {m: {"blocker": 0, "behaviour": 0, "deprecation": 0} for m in mod_order}
@@ -174,7 +178,7 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                         f"{plural(file_count, 'file'):>8}  automated: {auto}"
                     )
             else:
-                lines.extend(["", "✅ No upgrade blockers or behaviour changes detected for these targets."])
+                lines.extend(["", "✅ No upgrade blockers or behaviour changes detected for these targets" + (", apart from what was not checked." if scan.unchecked else ".")])
 
             if est is not None:
                 lines.extend(["", "Effort is a planning estimate from the findings above, not a quote."])
@@ -342,7 +346,10 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                     lines.append(f"  • {coord} -> fetch with: mvn -B dependency:get -Dartifact={coord} -Dtransitive=false")
 
             if not rep.matches:
-                lines.append("✅ No removed or deprecated Spring Boot properties found.")
+                if rep.missing_jars:
+                    lines.append("⚠️ Nothing found in the metadata that is available. This is not a full check until the jars above are downloaded.")
+                else:
+                    lines.append("✅ No removed or deprecated Spring Boot properties found.")
             else:
                 errors = [m for m in rep.matches if m.level == "error"]
                 warns = [m for m in rep.matches if m.level != "error"]
@@ -414,7 +421,8 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
             if bld_hits:
                 lines.extend(bld_hits)
             else:
-                lines.append("  ✅ All detected libraries/plugins meet verified minimum versions.")
+                lines.append("  ✅ All libraries/plugins with a known version meet verified minimum versions.")
+            lines.extend(f"  ⚠️ Not checked: {u}" for u in proj.unchecked)
 
             lines.extend(["", "Servlet container & Spring Cloud"])
             lines.append(f"  • Container: {proj.container_info} ({proj.container_evidence or 'n/a'})")

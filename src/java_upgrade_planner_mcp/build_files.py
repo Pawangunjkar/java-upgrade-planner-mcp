@@ -405,6 +405,32 @@ def _load_m2_bom_managed(
     return managed, props
 
 
+def find_uncached_poms(pom: PomData, by_coords: dict[tuple[str, str], PomData], props: dict[str, str], m2_repo: Path) -> list[str]:
+    """Return parent POMs and BOMs of `pom` that are not in `~/.m2`, so the versions they set are unknown."""
+    pending = [pom.parent_coords] + [(g, a, v) for g, a, v, _ in pom.imported_boms]
+    missing: list[str] = []
+    for _ in range(20):
+        if not pending:
+            break
+        g, a, raw_v = pending.pop(0)
+        v = resolve_props(raw_v, props)
+        if not (g and a and v) or (g, a) in by_coords:
+            continue
+        pom_file = m2_repo.joinpath(*g.split("."), a, v, f"{a}-{v}.pom")
+        if "${" in v or not pom_file.is_file():
+            missing.append(f"{g}:{a}:{v}")
+            continue
+        try:
+            root, _ = _parse_xml_with_lines(pom_file)
+        except (ET.ParseError, OSError, SafetyError):
+            missing.append(f"{g}:{a}:{v}")
+            continue
+        parent_el = _child_el(root, "parent")
+        if parent_el is not None:
+            pending.append(tuple(_child_text(parent_el, k) for k in ("groupId", "artifactId", "version")))
+    return missing
+
+
 def resolve_pom_lineage(
     pom: PomData,
     by_coords: dict[tuple[str, str], PomData],

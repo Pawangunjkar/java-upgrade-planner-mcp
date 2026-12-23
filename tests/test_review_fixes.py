@@ -24,6 +24,7 @@ from java_upgrade_planner_mcp.project import inspect_project  # noqa: E402
 from java_upgrade_planner_mcp.rewrite import analyze_dry_run  # noqa: E402
 from java_upgrade_planner_mcp.rewrite_tools import _format_dryrun_summary  # noqa: E402
 from java_upgrade_planner_mcp.scanner import find_jdeps_binary  # noqa: E402
+from tests.fake_m2 import m2_for_tests  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 LEGACY_SHOP = FIXTURES / "projects" / "legacy-shop"
@@ -36,6 +37,7 @@ def _ctx(tmp_path: Path) -> UpgradeContext:
             allowed_roots=(tmp_path.resolve(), FIXTURES.resolve()),
             work_dir=(tmp_path / "work").resolve(),
             report_dir=(tmp_path / "reports").resolve(),
+            m2_repo=m2_for_tests(tmp_path),
         )
     )
 

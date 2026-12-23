@@ -18,6 +18,7 @@ from java_upgrade_planner_mcp.build_files import (
     DeclaredPlugin,
     PomData,
     discover_maven_poms,
+    find_uncached_poms,
     load_pom,
     read_static_gradle,
     resolve_pom_lineage,
@@ -102,6 +103,7 @@ class ProjectModel:
     all_deps: list[DeclaredDependency] = field(default_factory=list)
     all_plugins: list[DeclaredPlugin] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    unchecked: list[str] = field(default_factory=list)  # what the scan could not look at, and how to fix it
 
     @property
     def is_multi_module(self) -> bool:
@@ -212,7 +214,9 @@ def _collect_runtime_hints(repo_root: Path, all_files: list[Path]) -> tuple[list
     return hints, maven_wrapper_ver
 
 
-def _detect_container(deps: list[DeclaredDependency], modules: list[ModuleInfo], hints: list[RuntimeHint]) -> tuple[str, str]:
+def _detect_container(
+    deps: list[DeclaredDependency], modules: list[ModuleInfo], hints: list[RuntimeHint], boot_version: str = ""
+) -> tuple[str, str]:
     has_war = any(m.packaging == "war" for m in modules)
     art_set = {d.artifact_id: d for d in deps}
 
@@ -239,6 +243,10 @@ def _detect_container(deps: list[DeclaredDependency], modules: list[ModuleInfo],
             return f"embedded Tomcat {ver} (javax)", f"{d.pom_rel}:{d.line}"
         if ver.startswith(("10.", "11.")):
             return f"embedded Tomcat {ver} (jakarta)", f"{d.pom_rel}:{d.line}"
+        if boot_version.startswith(("2.", "3.", "4.")):
+            # Boot 2 always brings a javax Tomcat, Boot 3 and 4 a jakarta one
+            ns = "javax" if boot_version.startswith("2.") else "jakarta"
+            return f"embedded Tomcat ({ns}), from Spring Boot {boot_version}", f"{d.pom_rel}:{d.line}"
         return "embedded Tomcat (via spring-boot-starter-web)", f"{d.pom_rel}:{d.line}"
     if "spring-boot-starter-webflux" in art_set:
         d = art_set["spring-boot-starter-webflux"]
@@ -366,6 +374,7 @@ def _inspect_maven_project(
     all_deps: list[DeclaredDependency] = []
     all_plugins: list[DeclaredPlugin] = []
     java_levels_seen: list[tuple[str, str, str]] = []  # (mod_name, level, evidence)
+    uncached: list[str] = []
     boot_version = ""
     boot_evidence = ""
     cloud_version = ""
@@ -375,6 +384,7 @@ def _inspect_maven_project(
         m_props, m_managed, r_deps, r_plugins = resolve_pom_lineage(
             pdata, by_coords, by_path, ctx.settings.m2_repo
         )
+        uncached.extend(c for c in find_uncached_poms(pdata, by_coords, m_props, ctx.settings.m2_repo) if c not in uncached)
 
         mod_dir = pdata.path.parent
         rel_dir = "." if mod_dir == repo_root else mod_dir.relative_to(repo_root).as_posix()
@@ -555,7 +565,7 @@ def _inspect_maven_project(
         summary = ", ".join(f"{mn}={lvl}" for mn, lvl, _ in java_levels_seen if lvl)
         java_conflicts.append(f"Conflicting module Java levels: {summary}")
 
-    container_info, container_ev = _detect_container(all_deps, active_modules, runtime_hints)
+    container_info, container_ev = _detect_container(all_deps, active_modules, runtime_hints, boot_version)
     test_stack, surefire_ver, failsafe_ver = _detect_test_stack(all_deps, all_plugins, active_modules)
 
     return ProjectModel(
@@ -581,6 +591,10 @@ def _inspect_maven_project(
         scan_counts=counts,
         all_deps=all_deps,
         all_plugins=all_plugins,
+        unchecked=[
+            f"Library versions set by {', '.join(uncached[:3])}{' and more' if len(uncached) > 3 else ''}: "
+            "not in the local Maven cache. Run `mvn -B validate` in the project, then scan again."
+        ] if uncached else [],
     )
 
 
@@ -622,11 +636,12 @@ def _inspect_gradle_project(
             )
         )
 
-    container_info, container_ev = _detect_container(ginfo.deps, modules, runtime_hints)
+    container_info, container_ev = _detect_container(ginfo.deps, modules, runtime_hints, ginfo.boot_version)
     test_stack, _, _ = _detect_test_stack(
         ginfo.deps, [], modules, (ginfo.has_junit5, ginfo.has_junit4, ginfo.has_testng, ginfo.has_spock)
     )
 
+    unversioned = sum(1 for d in ginfo.deps if not d.resolved_version)
     return ProjectModel(
         repo_root=repo_root,
         name=repo_root.name,
@@ -647,4 +662,8 @@ def _inspect_gradle_project(
         scan_counts=counts,
         all_deps=ginfo.deps,
         notes=["Gradle project read statically: convention plugins and buildSrc logic cannot be evaluated without running Gradle."],
+        unchecked=[
+            f"Versions of {unversioned} Gradle {'dependency' if unversioned == 1 else 'dependencies'} set by a BOM or plugin. "
+            "Compare the output of `gradlew dependencies` by hand."
+        ] if unversioned else [],
     )

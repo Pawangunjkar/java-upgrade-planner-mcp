@@ -27,6 +27,7 @@ from java_upgrade_planner_mcp.rules import get_rules  # noqa: E402
 from java_upgrade_planner_mcp.rules.flags import check_flag_on_jdk, extract_jvm_flags, select_java_binary  # noqa: E402
 from java_upgrade_planner_mcp.rules.jakarta import JKT_STAY_PACKAGES  # noqa: E402
 from java_upgrade_planner_mcp.scanner import scan_project  # noqa: E402
+from tests.fake_m2 import m2_for_tests  # noqa: E402
 from tests.helpers import snapshot_tree_hashes  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -42,6 +43,7 @@ def _make_ctx(tmp_path: Path, *extra_roots: Path) -> UpgradeContext:
             allowed_roots=roots,
             work_dir=(tmp_path / "work").resolve(),
             report_dir=(tmp_path / "reports").resolve(),
+            m2_repo=m2_for_tests(tmp_path),
         )
     )
 

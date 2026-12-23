@@ -94,6 +94,10 @@ def register_plan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                     f"  {clip(me.module, 26):<26} {me.bucket:<4} {me.points:>7.1f}  {me.test_confidence_factor:>10.2f}x  {drv_str}{hrs}"
                 )
 
+            if scan.unchecked:
+                lines.extend(["", "⚠️ Not checked"])
+                lines.extend(f"  • {u}" for u in scan.unchecked)
+
             tot_hrs = f" ({est.total_hours_range[0]:.0f}–{est.total_hours_range[1]:.0f} hours ±40%)" if est.total_hours_range else ""
             lines.extend([
                 "",
@@ -160,6 +164,11 @@ def register_plan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                 for n in st.notes:
                     lines.append(f"  Note:    {n}")
                 lines.append(f"  Check:   {st.verify_check}")
+                lines.append("")
+
+            if scan.unchecked:
+                lines.extend(["⚠️ Not checked"])
+                lines.extend(f"  • {u}" for u in scan.unchecked)
                 lines.append("")
 
             if plan.unavailable_recipes:

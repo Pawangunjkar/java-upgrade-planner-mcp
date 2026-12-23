@@ -129,6 +129,10 @@ def register_report_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                     md.append(f"| `{me.module}` | {me.bucket} | {me.points:.1f} | {me.test_confidence_factor:.2f}x | {drv} |")
             md.append(f"| **Total** | **{est.total_bucket}** | **{est.total_points:.1f}** | - | *Planning estimate, not a quote* |")
 
+            if scan.unchecked:
+                md.extend(["", "## Not Checked", ""])
+                md.extend(f"- {u}" for u in scan.unchecked)
+
             md.extend(["", "## Plan", ""])
             for st in plan.steps:
                 rec_str = ", ".join(f"`{r}`" for r in st.recipes) if st.recipes else "manual"

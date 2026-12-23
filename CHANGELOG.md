@@ -15,6 +15,8 @@
 - `UPGRADE_DISABLE_RECIPES=true` switches off every OpenRewrite recipe run and suggestion. rewrite-spring and rewrite-migrate-java may not be used for paid work on other companies' code.
 
 ### Fixed
+- With an empty Maven cache (a freshly cloned project), library versions set by the Spring Boot parent and removed properties were skipped without a word. The scan, dependency check, estimate, plan and report now have a "Not checked" part with the command that fixes it.
+- Spring Boot 2 applications are recognised as `javax` Tomcat without the Maven cache, so `JKT-CONTAINER` is always reported.
 - `J21-007` reported every `getId()` call as `Thread.getId()`; it now needs `currentThread()` or a variable named `...thread`.
 - Gradle dependencies without a version (managed by a BOM) were skipped.
 - Build findings on Gradle projects no longer point at a `pom.xml` that does not exist.

@@ -108,6 +108,18 @@ class ScanResult:
     property_report: Optional[PropertyCheckReport] = None
     not_enough_data_modules: list[str] = field(default_factory=list)
 
+    @property
+    def unchecked(self) -> list[str]:
+        """What this scan could not look at. An empty finding list means nothing for these."""
+        out = list(self.project.unchecked)
+        rep = self.property_report
+        if rep is not None and rep.files_scanned and rep.missing_jars:
+            out.append(
+                f"Renamed and removed Spring Boot properties: {len(rep.missing_jars)} metadata jar(s) of Boot "
+                f"{rep.target_boot_version} are not in the local Maven cache. `upgrade_check_properties` lists the download commands."
+            )
+        return out
+
 
 def blank_comments_and_strings(src: str) -> str:
     """Replace comments and string literals with spaces while preserving line structure."""
