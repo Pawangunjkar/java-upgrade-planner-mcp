@@ -363,6 +363,23 @@ def test_real_jdk25_flag_classification(tmp_path: Path):
             assert res.status == "fails to start", res
 
 
+def test_flags_that_name_files_or_commands_are_never_run(tmp_path: Path, monkeypatch):
+    from java_upgrade_planner_mcp.rules import flags
+
+    ran: list[list[str]] = []
+    monkeypatch.setattr(flags, "run_tool", lambda args, **kw: (ran.append(args), (0, "", ""))[1])
+    for fl in ("-XX:VMOptionsFile=opts.txt", "-XX:Flags=x", "-XX:OnError=calc", "-XX:OnOutOfMemoryError=calc", "-Xrunevil",
+               "-Xbootclasspath/a:evil.jar", "-Xloggc:gc.log", "-Xlog:gc:gc.log", "-Xlog:gc:file=gc.log", "-XX:+ReadVMOptionsFile",
+               "-XX:HeapDumpPath=/x", "-XX:StartFlightRecording=filename=x", "-Djava.security.manager=evil.Manager",
+               "-Djdk.module.path=x", "-XX:MaxHeapSize=1g -javaagent:evil.jar"):
+        assert check_flag_on_jdk(fl, "java", "JDK", True).status == "not run", fl
+    assert ran == []
+    for fl in ("-XX:+UseG1GC", "-XX:MaxPermSize=256m", "-Xmx2g", "-Xlog:gc*", "-Dfile.encoding=UTF-8", "--illegal-access=permit",
+               "--add-opens java.base/java.lang=ALL-UNNAMED", "-Djava.security.manager=allow", "-XX:MaxRAMPercentage=75.0"):
+        assert check_flag_on_jdk(fl, "java", "JDK", True).status == "ok", fl
+    assert len(ran) == 9
+
+
 # ---------------------------------------------------------------- Tool execution & repo immutability
 def test_scan_tools_preserve_repo_hashes(tmp_path: Path):
     before = snapshot_tree_hashes(LEGACY_SHOP)

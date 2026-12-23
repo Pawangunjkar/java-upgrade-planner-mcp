@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Security
+- `upgrade_check_jvm_flags` no longer runs options that can name a file, class or command, such as `-XX:VMOptionsFile`,
+  `-XX:OnError` or `-Xloggc`. A project that you scan could use them to write files or start programs. They are listed as
+  "not run". The other options are tried in an empty folder.
 - HTTP mode on localhost rejects requests for foreign host names, so a web page cannot reach the server through DNS
   rebinding.
 - Locked libraries with published security fixes were updated (checked with `deps-mcp`).

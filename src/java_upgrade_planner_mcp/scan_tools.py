@@ -504,7 +504,7 @@ def register_scan_tools(mcp: "FastMCP", ctx: "UpgradeContext") -> None:
                 if res is None:
                     lines.append(f"  • ⚠️ {ff.file_rel}:{ff.line}  {ff.flag} — unchecked (no java binary)")
                     continue
-                icon = "✅" if res.status == "ok" else ("⚠️" if res.status == "ignored with warning" else "❌")
+                icon = "✅" if res.status == "ok" else ("⚠️" if res.status in ("ignored with warning", "not run") else "❌")
                 lines.append(f"  • {icon} {ff.file_rel}:{ff.line}  {ff.flag} — {res.status} [{res.checked_on}]")
                 if res.message:
                     lines.append(f"      output: {res.message}")

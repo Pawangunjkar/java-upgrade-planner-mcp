@@ -92,7 +92,7 @@ claude mcp add java-upgrade -e UPGRADE_ALLOWED_ROOTS=C:/src/my-java-repos -e UPG
 - `upgrade_explain`: Show the full reference card for any rule ID (or closest 5 matches).
 - `upgrade_check_properties`: Check `application*.properties` and `application*.yml`/`.yaml` against target Spring Boot's `spring-configuration-metadata.json` (`SB3-PROPS`).
 - `upgrade_check_dependencies`: Check verified library minimum versions (`BLD-002`), JAR constant-pool `javax.*` vs `jakarta.*` readiness (`JKT-JARS`), Spring Cloud compatibility (`SB3-016`), and servlet container generation (`JKT-CONTAINER`).
-- `upgrade_check_jvm_flags`: Extract JVM flags across Dockerfiles, scripts, `.mvn/jvm.config`, K8s/Helm YAML, and surefire `argLine`, and test each distinct flag on the target (or available) JDK.
+- `upgrade_check_jvm_flags`: Extract JVM flags across Dockerfiles, scripts, `.mvn/jvm.config`, K8s/Helm YAML, and surefire `argLine`, and test each harmless flag on the target (or available) JDK. Flags that can name a file or command are listed but never run.
 - `upgrade_jdeps`: Run `jdeps --jdk-internals` on already-compiled `target/classes` (never triggers a build if classes are absent).
 
 ### Estimate & Plan (2 tools)

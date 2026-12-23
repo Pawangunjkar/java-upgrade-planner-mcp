@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
@@ -32,7 +33,7 @@ class FoundFlag:
 @dataclass(frozen=True)
 class FlagCheckResult:
     flag: str
-    status: str  # "ok" | "ignored with warning" | "fails to start" | "unchecked"
+    status: str  # "ok" | "ignored with warning" | "fails to start" | "not run" | "unchecked"
     checked_on: str
     message: str
     known_replacement: str = ""
@@ -142,13 +143,42 @@ def _known_note_for_flag(flag: str) -> str:
     return ""
 
 
+# Options come from the project, so only harmless forms are given to a real JVM. Anything that can name
+# a file, a class or a command (-XX:VMOptionsFile, -XX:OnError, -Xrun, -Xlog:...:file) is never run.
+_RUNNABLE_FLAG_RE = re.compile(
+    r"-XX:[+-](?!ReadVMOptionsFile)\w+"
+    r"|-XX:\w+=\d+(?:\.\d+)?[kKmMgGtT]?"
+    r"|-X(?:ms|mx|mn|ss)\d+[kKmMgGtT]?"
+    r"|-X(?:int|comp|mixed|batch|rs|noclassgc|incgc|future)"
+    r"|-Xlog:[\w+*=,]+"
+    r"|-D(?:file\.encoding|java\.locale\.providers)=[\w,.-]+"
+    r"|-Djava\.security\.manager(?:=(?:allow|disallow))?"
+    r"|--illegal-access=\w+"
+    r"|--add-(?:opens|exports)[=\s]+[\w./]+=[\w.,-]+"
+)
+
+
+def is_runnable_flag(flag: str) -> bool:
+    """True when the option can be tried on a real JVM without touching files or starting programs."""
+    return _RUNNABLE_FLAG_RE.fullmatch(flag) is not None
+
+
 def check_flag_on_jdk(flag: str, java_exe: str, checked_label: str, exact_match: bool) -> FlagCheckResult:
     """Run `<java_exe> <flag> -version` with `JAVA_TOOL_OPTIONS` unset and classify exit/output."""
     env_override: dict[str, Optional[str]] = {"JAVA_TOOL_OPTIONS": None, "JDK_JAVA_OPTIONS": None}
-    parts = flag.split()
-    code, out, err = run_tool([java_exe, *parts, "-version"], cwd=Path.cwd(), timeout=10, extra_env=env_override)
-    combined = ((out or "") + "\n" + (err or "")).strip()
     note = _known_note_for_flag(flag)
+    if not is_runnable_flag(flag):
+        return FlagCheckResult(
+            flag=flag,
+            status="not run",
+            checked_on="read only",
+            message="It can name a file, class or command, so check it by hand.",
+            known_replacement=note,
+        )
+    parts = flag.split()
+    with tempfile.TemporaryDirectory(prefix="flag-check-") as empty:
+        code, out, err = run_tool([java_exe, *parts, "-version"], cwd=Path(empty), timeout=10, extra_env=env_override)
+    combined = ((out or "") + "\n" + (err or "")).strip()
     checked_on = checked_label if exact_match else f"{checked_label}, not on requested target"
 
     if code != 0:
