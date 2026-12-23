@@ -38,6 +38,15 @@ This package is not on PyPI. Install it straight from GitHub.
 uvx --from git+https://github.com/Pawangunjkar/java-upgrade-planner-mcp java-upgrade-planner-mcp
 ```
 
+**Windows says "An Application Control policy has blocked this file"?** Smart App Control blocks the small `.exe` that
+`uvx` creates. Start the server through Python instead:
+
+```bash
+uvx --from git+https://github.com/Pawangunjkar/java-upgrade-planner-mcp python -m java_upgrade_planner_mcp
+```
+
+In a JSON config, use `"args": ["--from", "git+https://github.com/Pawangunjkar/java-upgrade-planner-mcp", "python", "-m", "java_upgrade_planner_mcp"]`.
+
 ### Or install with `pip`
 
 ```bash
