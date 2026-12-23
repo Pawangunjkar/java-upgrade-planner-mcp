@@ -60,6 +60,7 @@ packages = ["src/java_upgrade_planner_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
     "integration: marks Maven/network integration tests (run with UPGRADE_IT_MAVEN=1)",
 ]
