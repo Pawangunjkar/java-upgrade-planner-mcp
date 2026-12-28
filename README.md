@@ -6,6 +6,8 @@
 [![MCP Protocol](https://img.shields.io/badge/protocol-MCP-green.svg)](https://modelcontextprotocol.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**Want the upgrade done for you?** I upgrade Spring Boot applications at a fixed price and compare the real responses before and after: [see what I offer](https://payhip.com/pgdevtools/spring-boot-upgrades).
+
 ---
 
 ## 🛡️ Safety First
